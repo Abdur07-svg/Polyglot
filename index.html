@@ -5,177 +5,389 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Polyglot — Universal Translator</title>
   <meta name="description" content="Translate instantly between 100+ languages with Polyglot — a beautiful, lightning-fast universal translator." />
+  <link rel="icon" type="image/svg+xml" href="assets/pg-logo.svg?v=3" />
+  <link rel="apple-touch-icon" href="assets/pg-logo.svg?v=3" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'sage-leaf': '#6B7D54',
+            'terracotta-clay': '#A8583B',
+            'linen-mist': '#F6F3EC',
+            'light-primary': '#144226',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#2D5A3C',
+            'light-on-primary-container': '#9ED0AA',
+            'light-secondary': '#94492D',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FE9D7B',
+            'light-on-secondary-container': '#773319',
+            'light-tertiary': '#2F3F1C',
+            'light-on-tertiary': '#FFFFFF',
+            'light-surface': '#FCF9F2',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F6F3EC',
+            'light-surface-container': '#F1EEE7',
+            'light-surface-container-high': '#EBE8E1',
+            'light-on-surface': '#1C1C18',
+            'light-on-surface-variant': '#414942',
+            'light-outline': '#6E756E',
+            'light-outline-variant': '#C1C9BF',
+            'dark-primary': '#A1D2AC',
+            'dark-on-primary': '#07381D',
+            'dark-primary-container': '#2D5A3C',
+            'dark-on-primary-container': '#9ED0AA',
+            'dark-secondary': '#FFB59C',
+            'dark-on-secondary': '#591C04',
+            'dark-secondary-container': '#79341A',
+            'dark-on-secondary-container': '#FFA07F',
+            'dark-tertiary': '#BACD9E',
+            'dark-on-tertiary': '#263513',
+            'dark-surface': '#131410',
+            'dark-surface-container-lowest': '#0E0E0B',
+            'dark-surface-container-low': '#1C1C18',
+            'dark-surface-container': '#20201C',
+            'dark-surface-container-high': '#2A2A26',
+            'dark-on-surface': '#E5E2DB',
+            'dark-on-surface-variant': '#C1C9BF',
+            'dark-outline': '#8B938A',
+            'dark-outline-variant': '#414942',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '12px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '28px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Noto Serif"', 'serif'],
+            'headline': ['"Noto Serif"', 'serif'],
+            'title': ['"Noto Serif"', 'serif'],
+            'body': ['"Lato"', 'sans-serif'],
+            'label': ['"Lato"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-sm': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'swap-rotate': '280ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'swap-rotate': 'cubic-bezier(0.22, 1, 0.36, 1)',
+          },
+        },
+      },
+    };
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="assets/pg-logo.svg" />
-  <link rel="apple-touch-icon" href="assets/pg-logo.svg" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Noto+Serif:ital,wght@0,600;0,700;1,600;1,700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .biophilic-wash {
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 8%, rgba(107, 125, 84, 0.10), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 12%, rgba(168, 88, 59, 0.08), transparent 70%);
+    }
+    .dark .biophilic-wash {
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 8%, rgba(161, 210, 172, 0.08), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 12%, rgba(255, 181, 156, 0.06), transparent 70%);
+    }
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+    .loader-dot {
+      animation: dotPulse 1.2s infinite ease-in-out;
+    }
+    .loader-dot:nth-child(2) { animation-delay: 0.15s; }
+    .loader-dot:nth-child(3) { animation-delay: 0.3s; }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    @keyframes floatWord {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      33% { transform: translate3d(10px, -16px, 0) rotate(1.5deg); }
+      66% { transform: translate3d(-8px, -8px, 0) rotate(-1.5deg); }
+    }
+    @keyframes floatWordAlt {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      33% { transform: translate3d(-12px, -14px, 0) rotate(-1.5deg); }
+      66% { transform: translate3d(8px, -20px, 0) rotate(1.5deg); }
+    }
+    .float-word {
+      animation: floatWord var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+      will-change: transform;
+    }
+    .float-word-alt {
+      animation: floatWordAlt var(--dur, 14s) ease-in-out var(--delay, 0s) infinite;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .float-word, .float-word-alt { animation: none; }
+    }
+  </style>
 </head>
-<body>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary">
 
-  <div class="bg" aria-hidden="true">
-    <div class="mesh"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <div class="noise"></div>
-  </div>
+  <div class="relative min-h-screen flex flex-col justify-between overflow-x-hidden biophilic-wash">
 
-  <header class="header">
-    <a class="brand" href="#" aria-label="Polyglot home">
-      <div class="brand-logo" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 0h24v24H0z" fill="none"/>
-          <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-        </svg>
-      </div>
-      <span class="brand-name">Polyglot</span>
-    </a>
-    <div class="header-right">
-      <button id="themeToggle" class="icon-btn theme-toggle" aria-label="Toggle theme" title="Toggle dark/light mode">
-        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <!-- Desktop-only Floating Multilingual Words in Empty Side Margins -->
+    <div class="hidden xl:block pointer-events-none select-none absolute inset-0 overflow-hidden z-20">
+      <!-- Left Margin -->
+      <button type="button" data-phrase="ভাষার সীমানা পেরিয়ে প্রতিটি কথায় সংযোগ গড়ে তুলুন।" style="--dur: 11s; --delay: 0s;" class="float-word float-phrase pointer-events-auto cursor-pointer absolute top-[18%] left-[2.5%] px-3 py-1.5 rounded-full border border-light-outline-variant/40 dark:border-dark-outline-variant/35 bg-light-surface-container-low/50 dark:bg-dark-surface-container/40 font-display italic text-sm text-light-primary/55 dark:text-dark-primary/45 hover:text-light-primary dark:hover:text-dark-primary hover:border-light-primary/50 dark:hover:border-dark-primary/50 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-150">
+        ভাষার সীমানা পেরিয়ে…
       </button>
-      <div class="live-badge">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>Live Translation</span>
-      </div>
+      <button type="button" data-phrase="Traduire vos idées instantanément, sans aucune limite." style="--dur: 14s; --delay: -3s;" class="float-word-alt float-phrase pointer-events-auto cursor-pointer absolute top-[36%] left-[3.5%] font-display text-base text-light-secondary/45 dark:text-dark-secondary/40 hover:text-light-secondary dark:hover:text-dark-secondary transition-colors duration-150">
+        Traduire sans limites
+      </button>
+      <button type="button" data-phrase="言葉が世界をつなぎ、新しい対話を生み出します。" style="--dur: 13s; --delay: -6s;" class="float-word float-phrase pointer-events-auto cursor-pointer absolute top-[54%] left-[2%] px-3 py-1 rounded-full border border-light-outline-variant/35 dark:border-dark-outline-variant/30 font-mono text-xs tracking-wide text-light-on-surface-variant/45 dark:text-dark-on-surface-variant/40 hover:text-light-primary dark:hover:text-dark-primary hover:border-light-primary/50 dark:hover:border-dark-primary/50 transition-colors duration-150">
+        言葉が世界をつなぐ
+      </button>
+      <button type="button" data-phrase="Every voice deserves to be understood anywhere." style="--dur: 15s; --delay: -2s;" class="float-word-alt float-phrase pointer-events-auto cursor-pointer absolute top-[73%] left-[3%] font-display italic text-base text-light-primary/45 dark:text-dark-primary/40 hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-150">
+        “Every voice understood”
+      </button>
+
+      <!-- Right Margin -->
+      <button type="button" data-phrase="تواصل مع العالم بسهولة وبلا أي حواجز لغوية." style="--dur: 12s; --delay: -1.5s;" class="float-word-alt float-phrase pointer-events-auto cursor-pointer absolute top-[20%] right-[2.5%] px-3 py-1.5 rounded-full border border-light-outline-variant/40 dark:border-dark-outline-variant/35 bg-light-surface-container-low/50 dark:bg-dark-surface-container/40 font-display italic text-sm text-light-secondary/55 dark:text-dark-secondary/45 hover:text-light-secondary dark:hover:text-dark-secondary hover:border-light-secondary/50 dark:hover:border-dark-secondary/50 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-150">
+        تواصل بلا حواجز
+      </button>
+      <button type="button" data-phrase="हर भाषा में अपने विचारों को सहजता से साझा करें।" style="--dur: 15s; --delay: -4s;" class="float-word float-phrase pointer-events-auto cursor-pointer absolute top-[39%] right-[3.5%] font-display text-base text-light-primary/45 dark:text-dark-primary/40 hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-150">
+        हर भाषा में संवाद
+      </button>
+      <button type="button" data-phrase="Un mundo conectado por mil voces en tiempo real." style="--dur: 13s; --delay: -7s;" class="float-word-alt float-phrase pointer-events-auto cursor-pointer absolute top-[57%] right-[2%] px-3 py-1 rounded-full border border-light-outline-variant/35 dark:border-dark-outline-variant/30 font-mono text-xs tracking-wide text-light-on-surface-variant/45 dark:text-dark-on-surface-variant/40 hover:text-light-primary dark:hover:text-dark-primary hover:border-light-primary/50 dark:hover:border-dark-primary/50 transition-colors duration-150">
+        Un mundo, mil voces
+      </button>
+      <button type="button" data-phrase="Worte verbinden Menschen über alle Grenzen hinweg." style="--dur: 16s; --delay: -5s;" class="float-word float-phrase pointer-events-auto cursor-pointer absolute top-[75%] right-[2.5%] font-display italic text-base text-light-secondary/45 dark:text-dark-secondary/40 hover:text-light-secondary dark:hover:text-dark-secondary transition-colors duration-150">
+        Worte verbinden Menschen
+      </button>
     </div>
-  </header>
 
-  <section class="hero" aria-labelledby="hero-heading">
-    <div class="hero-eyebrow">
-      <span class="eyebrow-icon" aria-hidden="true">✦</span>
-      100+ Languages Supported
-      <span class="eyebrow-icon" aria-hidden="true">✦</span>
-    </div>
-    <h1 class="hero-title" id="hero-heading">
-      Break Every<br/>
-      <span class="gradient-text">Language Barrier</span>
-    </h1>
-    <p class="hero-sub">
-      Type, paste, or detect your text — and watch it transform across tongues in real time.
-    </p>
-  </section>
+    <!-- Editorial Masthead Header -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-gutter-md md:px-gutter-xl pt-gutter-md md:pt-gutter-lg pb-gutter-sm md:pb-gutter-md flex items-center justify-between border-b border-light-outline-variant/70 dark:border-dark-outline-variant">
+      <a href="#" aria-label="Polyglot home" class="inline-flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+        <img src="assets/pg-logo.svg?v=3" alt="Polyglot logo" class="w-9 h-9 md:w-10 md:h-10 rounded-md shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant" />
+        <span class="font-headline text-title-md tracking-wide text-light-on-surface dark:text-dark-on-surface">
+          Polyglot
+        </span>
+      </a>
 
-  <main class="translator" id="translator">
-
-    <div class="card">
-
-      <div class="lang-bar">
-        <div class="lang-slot">
-          <label class="lang-label" for="sourceLang">From</label>
-          <div class="select-wrap">
-            <select id="sourceLang" aria-label="Source language"></select>
-            <span class="select-arrow" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </span>
-          </div>
-        </div>
-
-        <button id="swap" class="swap-btn" title="Swap languages" aria-label="Swap source and target languages">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
-          </svg>
+      <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+        <button id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle dark/light mode" class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="themeIcon" class="material-symbols-outlined text-title-md">dark_mode</span>
         </button>
 
-        <div class="lang-slot lang-slot-right">
-          <label class="lang-label" for="targetLang">To</label>
-          <div class="select-wrap">
-            <select id="targetLang" aria-label="Target language"></select>
-            <span class="select-arrow" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </span>
-          </div>
+        <div class="inline-flex items-center gap-gutter-xs md:gap-gutter-sm px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-sm uppercase shrink-0 whitespace-nowrap">
+          <span class="relative flex h-2 w-2" aria-hidden="true">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sage-leaf opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-sage-leaf"></span>
+          </span>
+          <span>Live<span class="hidden sm:inline"> Translation</span></span>
         </div>
       </div>
+    </header>
 
-      <div class="card-divider" aria-hidden="true"></div>
+    <!-- Main Workspace -->
+    <main class="relative z-10 w-full max-w-5xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-md md:py-gutter-xl flex-1 flex flex-col items-center md:justify-center gap-gutter-lg md:gap-gutter-xl">
 
-      <div class="panels">
+      <!-- Organic Editorial Hero -->
+      <section aria-labelledby="hero-heading" class="text-center max-w-2xl mx-auto flex flex-col items-center gap-gutter-sm md:gap-gutter-md pt-gutter-xs md:pt-0">
+        <div class="inline-flex items-center gap-gutter-xs md:gap-gutter-sm px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary" aria-hidden="true">eco</span>
+          <span class="font-label text-label-sm uppercase">100+ Languages Supported</span>
+        </div>
 
-        <div class="panel panel-src">
-          <textarea
-            id="input"
-            placeholder="Start typing to translate…"
-            maxlength="5000"
-            autofocus
-            spellcheck="true"
-            aria-label="Text to translate"
-          ></textarea>
-          <div class="panel-foot">
-            <button class="icon-btn" id="speakSrc" title="Read aloud" aria-label="Speak source text">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </button>
-            <span id="counter" class="counter">0 / 5000</span>
+        <h1 id="hero-heading" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+          Break Every <span class="italic text-light-secondary dark:text-dark-secondary">Language Barrier</span>
+        </h1>
+
+        <p class="font-body text-body-md md:text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">
+          Type, paste, or detect your text — and watch it transform across tongues in real time.
+        </p>
+      </section>
+
+      <!-- Organic Editorial Folio Translator -->
+      <section aria-label="Translation workspace" class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant shadow-[0_16px_40px_-12px_rgba(20,66,38,0.08)] md:shadow-[0_20px_50px_-15px_rgba(20,66,38,0.08)] overflow-hidden">
+
+        <!-- Language Controls Header -->
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-gutter-xs md:gap-gutter-md px-gutter-sm md:px-gutter-lg py-gutter-sm md:py-gutter-md border-b border-light-outline-variant/70 dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <!-- Source Language -->
+          <div class="flex items-center gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm w-full md:max-w-xs" for="sourceLang">
+              <span class="hidden md:inline font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">FROM</span>
+              <select id="sourceLang" aria-label="Source language" class="w-full rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg pl-gutter-sm md:pl-gutter-md pr-gutter-lg md:pr-gutter-xl py-gutter-xs md:py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary"></select>
+            </label>
+          </div>
+
+          <!-- Swap Button -->
+          <button id="swap" type="button" title="Swap languages" aria-label="Swap source and target languages" class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary hover:bg-light-primary-container/10 dark:hover:border-dark-primary transition-transform duration-swap-rotate ease-swap-rotate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-title-md">swap_horiz</span>
+          </button>
+
+          <!-- Target Language -->
+          <div class="flex items-center justify-end gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm w-full md:max-w-xs justify-end" for="targetLang">
+              <span class="hidden md:inline font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">TO</span>
+              <select id="targetLang" aria-label="Target language" class="w-full rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg pl-gutter-sm md:pl-gutter-md pr-gutter-lg md:pr-gutter-xl py-gutter-xs md:py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary"></select>
+            </label>
           </div>
         </div>
 
-        <div class="panel-divider" aria-hidden="true"></div>
+        <!-- Dual Translation Panes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant/60 dark:divide-dark-outline-variant">
+          <!-- Source Text Pane -->
+          <div class="flex flex-col justify-between p-gutter-md md:p-gutter-lg min-h-36 md:min-h-64">
+            <div class="relative flex-1">
+              <label for="input" class="sr-only">Text to translate</label>
+              <textarea
+                id="input"
+                maxlength="5000"
+                rows="4"
+                autofocus
+                spellcheck="true"
+                placeholder="Start typing to translate..."
+                class="w-full h-full resize-none border-0 bg-transparent p-0 font-body text-body-md md:text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0"
+              ></textarea>
+            </div>
 
-        <div class="panel panel-tgt">
-          <div class="output-wrap">
-            <textarea
-              id="output"
-              placeholder="Translation appears here…"
-              readonly
-              spellcheck="false"
-              aria-label="Translation output"
-              aria-live="polite"
-            ></textarea>
-            <div id="loader" class="loader hidden" role="status" aria-label="Translating">
-              <div class="loader-dots">
-                <span></span><span></span><span></span>
+            <div class="flex items-center justify-between pt-gutter-sm md:pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <button id="speakSrc" type="button" title="Read aloud" aria-label="Speak source text" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md">volume_up</span>
+                </button>
+                <button id="clearSource" type="button" title="Clear source text" aria-label="Clear source text" hidden class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md">close</span>
+                </button>
+              </div>
+              <span id="counter" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                0 / 5000
+              </span>
+            </div>
+          </div>
+
+          <!-- Target Translation Pane -->
+          <div class="flex flex-col justify-between p-gutter-md md:p-gutter-lg min-h-36 md:min-h-64 bg-light-surface-container-low/60 dark:bg-dark-surface-container-low">
+            <div class="relative flex-1">
+              <p id="output" aria-live="polite" class="font-body text-body-md md:text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-pre-wrap">Translation appears here...</p>
+              <div id="loader" role="status" aria-label="Translating" hidden class="absolute inset-0 flex items-center justify-center gap-2 pointer-events-none">
+                <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+                <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+                <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-gutter-sm md:pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <button id="speakTgt" type="button" title="Read aloud" aria-label="Speak translation" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md">volume_up</span>
+                </button>
+                <button id="copy" type="button" title="Copy translation" aria-label="Copy translation text" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span id="copyIcon" class="material-symbols-outlined text-title-md">content_copy</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span id="err" role="alert" class="font-label text-label-sm text-terracotta-clay dark:text-dark-secondary"></span>
+                <span id="copyFeedback" class="font-label text-label-sm text-light-primary dark:text-dark-primary" hidden>
+                  Copied
+                </span>
               </div>
             </div>
           </div>
-          <div class="panel-foot">
-            <div class="tgt-actions">
-              <button class="icon-btn" id="speakTgt" title="Read aloud" aria-label="Speak translation">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              </button>
-              <button class="icon-btn" id="copy" title="Copy translation" aria-label="Copy translation text">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              </button>
-            </div>
-            <span id="err" class="error" role="alert"></span>
-          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <div class="chips-section">
-      <span class="chips-label">Quick phrases</span>
-      <div class="chips" role="list">
-        <button class="chip" role="listitem">Hello, how are you?</button>
-        <button class="chip" role="listitem">Where is the train station?</button>
-        <button class="chip" role="listitem">Thank you very much</button>
-        <button class="chip" role="listitem">I love this city</button>
-        <button class="chip" role="listitem">Good morning!</button>
-        <button class="chip" role="listitem">How much does it cost?</button>
-      </div>
-    </div>
+      <!-- Quick Phrases & Status -->
+      <section class="w-full flex flex-col items-center gap-gutter-sm md:gap-gutter-md">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Quick Phrases
+        </span>
 
-    <p id="status" class="status" aria-live="polite"></p>
-
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <div class="footer-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 0h24v24H0z" fill="none"/>
-            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-          </svg>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-xs md:gap-gutter-sm" role="list">
+          <button type="button" role="listitem" class="chip inline-flex items-center px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-primary-container/10 hover:border-light-primary/40 dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Hello, how are you?</button>
+          <button type="button" role="listitem" class="chip inline-flex items-center px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-primary-container/10 hover:border-light-primary/40 dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Where is the train station?</button>
+          <button type="button" role="listitem" class="chip inline-flex items-center px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-primary-container/10 hover:border-light-primary/40 dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Thank you very much</button>
+          <button type="button" role="listitem" class="chip inline-flex items-center px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-primary-container/10 hover:border-light-primary/40 dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">I love this city</button>
+          <button type="button" role="listitem" class="chip inline-flex items-center px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-primary-container/10 hover:border-light-primary/40 dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Good morning!</button>
+          <button type="button" role="listitem" class="chip inline-flex items-center px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-primary-container/10 hover:border-light-primary/40 dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">How much does it cost?</button>
         </div>
-        <span>Polyglot</span>
-      </div>
-      <p class="footer-copy">© 2026 Abdur Rajjak · Crafted with HTML, CSS &amp; JS </p>
-    </div>
-  </footer>
 
-  <script src="script.js"></script>
+        <p id="status" aria-live="polite" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center gap-gutter-xs pt-gutter-xs">
+          <span class="material-symbols-outlined text-label-lg text-light-secondary dark:text-dark-secondary" aria-hidden="true">language</span>
+          <span id="statusText">Translating to Bengali</span>
+        </p>
+      </section>
+    </main>
+
+    <!-- Editorial Footer -->
+    <footer class="relative z-10 w-full border-t border-light-outline-variant/70 dark:border-dark-outline-variant bg-light-surface-container-low/70 dark:bg-dark-surface-container py-gutter-md md:py-gutter-lg px-gutter-md md:px-gutter-xl">
+      <div class="max-w-5xl mx-auto flex flex-col items-center gap-gutter-xs text-center">
+        <div class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface">
+          <img src="assets/pg-logo.svg?v=3" alt="" class="w-5 h-5 rounded-sm border border-light-outline-variant/50 dark:border-dark-outline-variant" />
+          <span class="font-headline text-label-lg">Polyglot</span>
+        </div>
+        <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+          © 2026 Abdur Rajjak · Crafted with HTML, CSS &amp; JS
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js?v=2"></script>
 </body>
 </html>

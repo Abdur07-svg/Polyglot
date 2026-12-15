@@ -2,44 +2,117 @@ const LANGUAGES = [
     { code: "auto", name: "Detect language", flag: "🔍" },
     { code: "en", name: "English", flag: "🇬🇧" },
     { code: "bn", name: "Bengali", flag: "🇧🇩" },
-    { code: "es", name: "Spanish", flag: "🇪🇸" },
-    { code: "fr", name: "French", flag: "🇫🇷" },
-    { code: "de", name: "German", flag: "🇩🇪" },
-    { code: "it", name: "Italian", flag: "🇮🇹" },
-    { code: "pt", name: "Portuguese", flag: "🇵🇹" },
-    { code: "nl", name: "Dutch", flag: "🇳🇱" },
-    { code: "ru", name: "Russian", flag: "🇷🇺" },
-    { code: "pl", name: "Polish", flag: "🇵🇱" },
-    { code: "tr", name: "Turkish", flag: "🇹🇷" },
-    { code: "uk", name: "Ukrainian", flag: "🇺🇦" },
-    { code: "sv", name: "Swedish", flag: "🇸🇪" },
-    { code: "da", name: "Danish", flag: "🇩🇰" },
-    { code: "no", name: "Norwegian", flag: "🇳🇴" },
-    { code: "fi", name: "Finnish", flag: "🇫🇮" },
-    { code: "el", name: "Greek", flag: "🇬🇷" },
-    { code: "cs", name: "Czech", flag: "🇨🇿" },
-    { code: "ro", name: "Romanian", flag: "🇷🇴" },
-    { code: "hu", name: "Hungarian", flag: "🇭🇺" },
-    { code: "bg", name: "Bulgarian", flag: "🇧🇬" },
+    { code: "af", name: "Afrikaans", flag: "🇿🇦" },
+    { code: "sq", name: "Albanian", flag: "🇦🇱" },
+    { code: "am", name: "Amharic", flag: "🇪🇹" },
     { code: "ar", name: "Arabic", flag: "🇸🇦" },
-    { code: "he", name: "Hebrew", flag: "🇮🇱" },
-    { code: "fa", name: "Persian", flag: "🇮🇷" },
-    { code: "hi", name: "Hindi", flag: "🇮🇳" },
-    { code: "ur", name: "Urdu", flag: "🇵🇰" },
-    { code: "ta", name: "Tamil", flag: "🇮🇳" },
-    { code: "te", name: "Telugu", flag: "🇮🇳" },
-    { code: "th", name: "Thai", flag: "🇹🇭" },
-    { code: "vi", name: "Vietnamese", flag: "🇻🇳" },
-    { code: "id", name: "Indonesian", flag: "🇮🇩" },
-    { code: "ms", name: "Malay", flag: "🇲🇾" },
-    { code: "tl", name: "Filipino", flag: "🇵🇭" },
+    { code: "hy", name: "Armenian", flag: "🇦🇲" },
+    { code: "as", name: "Assamese", flag: "🇮🇳" },
+    { code: "az", name: "Azerbaijani", flag: "🇦🇿" },
+    { code: "eu", name: "Basque", flag: "🇪🇸" },
+    { code: "be", name: "Belarusian", flag: "🇧🇾" },
+    { code: "bs", name: "Bosnian", flag: "🇧🇦" },
+    { code: "bg", name: "Bulgarian", flag: "🇧🇬" },
+    { code: "ca", name: "Catalan", flag: "🇪🇸" },
+    { code: "ceb", name: "Cebuano", flag: "🇵🇭" },
+    { code: "ny", name: "Chichewa", flag: "🇲🇼" },
     { code: "zh-CN", name: "Chinese (Simplified)", flag: "🇨🇳" },
     { code: "zh-TW", name: "Chinese (Traditional)", flag: "🇹🇼" },
+    { code: "co", name: "Corsican", flag: "🇫🇷" },
+    { code: "hr", name: "Croatian", flag: "🇭🇷" },
+    { code: "cs", name: "Czech", flag: "🇨🇿" },
+    { code: "da", name: "Danish", flag: "🇩🇰" },
+    { code: "nl", name: "Dutch", flag: "🇳🇱" },
+    { code: "eo", name: "Esperanto", flag: "🌍" },
+    { code: "et", name: "Estonian", flag: "🇪🇪" },
+    { code: "tl", name: "Filipino", flag: "🇵🇭" },
+    { code: "fi", name: "Finnish", flag: "🇫🇮" },
+    { code: "fr", name: "French", flag: "🇫🇷" },
+    { code: "fy", name: "Frisian", flag: "🇳🇱" },
+    { code: "gl", name: "Galician", flag: "🇪🇸" },
+    { code: "ka", name: "Georgian", flag: "🇬🇪" },
+    { code: "de", name: "German", flag: "🇩🇪" },
+    { code: "el", name: "Greek", flag: "🇬🇷" },
+    { code: "gu", name: "Gujarati", flag: "🇮🇳" },
+    { code: "ht", name: "Haitian Creole", flag: "🇭🇹" },
+    { code: "ha", name: "Hausa", flag: "🇳🇬" },
+    { code: "haw", name: "Hawaiian", flag: "🇺🇸" },
+    { code: "iw", name: "Hebrew", flag: "🇮🇱" },
+    { code: "hi", name: "Hindi", flag: "🇮🇳" },
+    { code: "hmn", name: "Hmong", flag: "🌐" },
+    { code: "hu", name: "Hungarian", flag: "🇭🇺" },
+    { code: "is", name: "Icelandic", flag: "🇮🇸" },
+    { code: "ig", name: "Igbo", flag: "🇳🇬" },
+    { code: "id", name: "Indonesian", flag: "🇮🇩" },
+    { code: "ga", name: "Irish", flag: "🇮🇪" },
+    { code: "it", name: "Italian", flag: "🇮🇹" },
     { code: "ja", name: "Japanese", flag: "🇯🇵" },
+    { code: "jw", name: "Javanese", flag: "🇮🇩" },
+    { code: "kn", name: "Kannada", flag: "🇮🇳" },
+    { code: "kk", name: "Kazakh", flag: "🇰🇿" },
+    { code: "km", name: "Khmer", flag: "🇰🇭" },
+    { code: "rw", name: "Kinyarwanda", flag: "🇷🇼" },
     { code: "ko", name: "Korean", flag: "🇰🇷" },
+    { code: "ku", name: "Kurdish (Kurmanji)", flag: "🇮🇶" },
+    { code: "ky", name: "Kyrgyz", flag: "🇰🇬" },
+    { code: "lo", name: "Lao", flag: "🇱🇦" },
+    { code: "la", name: "Latin", flag: "🇻🇦" },
+    { code: "lv", name: "Latvian", flag: "🇱🇻" },
+    { code: "lt", name: "Lithuanian", flag: "🇱🇹" },
+    { code: "lb", name: "Luxembourgish", flag: "🇱🇺" },
+    { code: "mk", name: "Macedonian", flag: "🇲🇰" },
+    { code: "mg", name: "Malagasy", flag: "🇲🇬" },
+    { code: "ms", name: "Malay", flag: "🇲🇾" },
+    { code: "ml", name: "Malayalam", flag: "🇮🇳" },
+    { code: "mt", name: "Maltese", flag: "🇲🇹" },
+    { code: "mi", name: "Maori", flag: "🇳🇿" },
+    { code: "mr", name: "Marathi", flag: "🇮🇳" },
+    { code: "mn", name: "Mongolian", flag: "🇲🇳" },
+    { code: "my", name: "Myanmar (Burmese)", flag: "🇲🇲" },
+    { code: "ne", name: "Nepali", flag: "🇳🇵" },
+    { code: "no", name: "Norwegian", flag: "🇳🇴" },
+    { code: "or", name: "Odia (Oriya)", flag: "🇮🇳" },
+    { code: "ps", name: "Pashto", flag: "🇦🇫" },
+    { code: "fa", name: "Persian", flag: "🇮🇷" },
+    { code: "pl", name: "Polish", flag: "🇵🇱" },
+    { code: "pt", name: "Portuguese", flag: "🇵🇹" },
+    { code: "pa", name: "Punjabi", flag: "🇮🇳" },
+    { code: "ro", name: "Romanian", flag: "🇷🇴" },
+    { code: "ru", name: "Russian", flag: "🇷🇺" },
+    { code: "sm", name: "Samoan", flag: "🇼🇸" },
+    { code: "gd", name: "Scots Gaelic", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+    { code: "sr", name: "Serbian", flag: "🇷🇸" },
+    { code: "st", name: "Sesotho", flag: "🇱🇸" },
+    { code: "sn", name: "Shona", flag: "🇿🇼" },
+    { code: "sd", name: "Sindhi", flag: "🇵🇰" },
+    { code: "si", name: "Sinhala", flag: "🇱🇰" },
+    { code: "sk", name: "Slovak", flag: "🇸🇰" },
+    { code: "sl", name: "Slovenian", flag: "🇸🇮" },
+    { code: "so", name: "Somali", flag: "🇸🇴" },
+    { code: "es", name: "Spanish", flag: "🇪🇸" },
+    { code: "su", name: "Sundanese", flag: "🇮🇩" },
     { code: "sw", name: "Swahili", flag: "🇰🇪" },
-    { code: "af", name: "Afrikaans", flag: "🇿🇦" },
+    { code: "sv", name: "Swedish", flag: "🇸🇪" },
+    { code: "tg", name: "Tajik", flag: "🇹🇯" },
+    { code: "ta", name: "Tamil", flag: "🇮🇳" },
+    { code: "tt", name: "Tatar", flag: "🇷🇺" },
+    { code: "te", name: "Telugu", flag: "🇮🇳" },
+    { code: "th", name: "Thai", flag: "🇹🇭" },
+    { code: "tr", name: "Turkish", flag: "🇹🇷" },
+    { code: "tk", name: "Turkmen", flag: "🇹🇲" },
+    { code: "uk", name: "Ukrainian", flag: "🇺🇦" },
+    { code: "ur", name: "Urdu", flag: "🇵🇰" },
+    { code: "ug", name: "Uyghur", flag: "🌐" },
+    { code: "uz", name: "Uzbek", flag: "🇺🇿" },
+    { code: "vi", name: "Vietnamese", flag: "🇻🇳" },
+    { code: "cy", name: "Welsh", flag: "🏴󠁧󠁢󠁷󠁬󠁳󠁿" },
+    { code: "xh", name: "Xhosa", flag: "🇿🇦" },
+    { code: "yi", name: "Yiddish", flag: "🌐" },
+    { code: "yo", name: "Yoruba", flag: "🇳🇬" },
+    { code: "zu", name: "Zulu", flag: "🇿🇦" },
 ];
+
+const PLACEHOLDER_OUTPUT = "Translation appears here...";
 
 const $ = (id) => document.getElementById(id);
 const sourceSel = $("sourceLang");
@@ -48,9 +121,12 @@ const input = $("input");
 const output = $("output");
 const loader = $("loader");
 const counter = $("counter");
+const clearSource = $("clearSource");
 const errEl = $("err");
-const statusEl = $("status");
+const statusText = $("statusText");
 const copyBtn = $("copy");
+const copyIcon = $("copyIcon");
+const copyFeedback = $("copyFeedback");
 const swapBtn = $("swap");
 const speakSrc = $("speakSrc");
 const speakTgt = $("speakTgt");
@@ -67,75 +143,155 @@ function populate(sel, includeAuto) {
 }
 populate(sourceSel, true);
 populate(targetSel, false);
-sourceSel.value = "en";
+sourceSel.value = "auto";
 targetSel.value = "bn";
 
 let controller = null;
 let timer = null;
+let currentTranslation = "";
+let detectedLangCode = "";
+
+function resetAutoOption() {
+    const autoOpt = sourceSel.querySelector('option[value="auto"]');
+    if (autoOpt) autoOpt.textContent = "🔍 Detect language";
+    detectedLangCode = "";
+}
+
+function setDetectedLanguage(code) {
+    if (!code || code === "auto") return;
+    const match =
+        LANGUAGES.find((l) => l.code.toLowerCase() === code.toLowerCase()) ||
+        LANGUAGES.find((l) => l.code.split("-")[0].toLowerCase() === code.split("-")[0].toLowerCase());
+
+    const autoOpt = sourceSel.querySelector('option[value="auto"]');
+    if (!autoOpt) return;
+
+    if (match && match.code !== "auto") {
+        detectedLangCode = match.code;
+        autoOpt.textContent = `${match.flag} ${match.name}`;
+    } else {
+        detectedLangCode = code;
+        let displayName = code.toUpperCase();
+        try {
+            if (typeof Intl !== "undefined" && Intl.DisplayNames) {
+                displayName = new Intl.DisplayNames(["en"], { type: "language" }).of(code) || displayName;
+            }
+        } catch (_) {}
+        autoOpt.textContent = `🔍 ${displayName}`;
+    }
+}
+
+async function detectLanguage(sampleText, signal) {
+    try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t`;
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: `q=${encodeURIComponent(sampleText.slice(0, 500))}`,
+            signal,
+        });
+        const data = await res.json();
+        if (data && typeof data[2] === "string" && sourceSel.value === "auto") {
+            setDetectedLanguage(data[2]);
+        }
+    } catch (_) {}
+}
+
+function setOutput(text) {
+    currentTranslation = text || "";
+    if (!currentTranslation) {
+        output.textContent = PLACEHOLDER_OUTPUT;
+        output.classList.add("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+        output.classList.remove("text-light-on-surface", "dark:text-dark-on-surface");
+    } else {
+        output.textContent = currentTranslation;
+        output.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+        output.classList.add("text-light-on-surface", "dark:text-dark-on-surface");
+    }
+}
+
+function updateInputMeta() {
+    counter.textContent = `${input.value.length} / 5000`;
+    clearSource.hidden = input.value.length === 0;
+}
 
 function updateStatus() {
     const t = LANGUAGES.find((l) => l.code === targetSel.value);
-    if (t) statusEl.textContent = `${t.flag} Translating to ${t.name}`;
+    if (t) statusText.textContent = `Translating to ${t.name}`;
 }
 updateStatus();
+updateInputMeta();
 
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywHlprDYYvRuv-_PukUn3IrJ8S6ofyDltBBnsS1Z0Z5Wi1_q5FPzfTY1OnHby_Rc2E_g/exec"; 
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywHlprDYYvRuv-_PukUn3IrJ8S6ofyDltBBnsS1Z0Z5Wi1_q5FPzfTY1OnHby_Rc2E_g/exec";
 
 async function translate() {
     errEl.textContent = "";
+    updateInputMeta();
     const text = input.value.trim();
-    counter.textContent = `${input.value.length} / 5000`;
 
     if (!text) {
-        output.value = "";
+        if (controller) controller.abort();
+        loader.hidden = true;
+        resetAutoOption();
+        setOutput("");
         return;
     }
 
     if (controller) controller.abort();
     controller = new AbortController();
-    loader.classList.remove("hidden");
+    loader.hidden = false;
 
     try {
         const src = sourceSel.value === "auto" ? "auto" : sourceSel.value;
         const tgt = targetSel.value;
-        
+
         const cleanedText = text
             .split(/\n\s*\n/)
-            .map(p => p.replace(/\n/g, ' '))
-            .join('\n\n');
-        
+            .map((p) => p.replace(/\n/g, " "))
+            .join("\n\n");
+
         if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
+            if (src === "auto") {
+                detectLanguage(cleanedText, controller.signal);
+            }
             const res = await fetch(APPS_SCRIPT_URL, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",
                 },
                 body: `q=${encodeURIComponent(cleanedText)}&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}`,
-                signal: controller.signal
+                signal: controller.signal,
             });
-            
+
             const translatedText = await res.text();
-            output.value = translatedText;
+            setOutput(translatedText);
         } else {
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t`;
-            
-            const res = await fetch(url, { 
+
+            const res = await fetch(url, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",
                 },
                 body: `q=${encodeURIComponent(cleanedText.slice(0, 5000))}`,
-                signal: controller.signal 
+                signal: controller.signal,
             });
-            
+
             const data = await res.json();
-            
+            if (src === "auto" && data && typeof data[2] === "string") {
+                setDetectedLanguage(data[2]);
+            }
+
             if (data && data[0]) {
-                output.value = data[0]
-                    .map(item => (item && item[0]) ? item[0] : "")
-                    .join('');
+                setOutput(
+                    data[0]
+                        .map((item) => (item && item[0] ? item[0] : ""))
+                        .join("")
+                );
             } else {
-                output.value = "";
+                setOutput("");
             }
         }
     } catch (e) {
@@ -144,36 +300,59 @@ async function translate() {
             console.error("Translation error:", e);
         }
     } finally {
-        loader.classList.add("hidden");
+        loader.hidden = true;
     }
 }
 
 function debounceTranslate() {
+    updateInputMeta();
     clearTimeout(timer);
     timer = setTimeout(translate, 1200);
 }
 
 input.addEventListener("input", debounceTranslate);
-sourceSel.addEventListener("change", () => { 
+sourceSel.addEventListener("change", () => {
+    if (sourceSel.value !== "auto") {
+        resetAutoOption();
+    }
     updateStatus();
-    translate(); 
+    translate();
 });
-targetSel.addEventListener("change", () => { 
+targetSel.addEventListener("change", () => {
     updateStatus();
-    translate(); 
+    translate();
+});
+
+clearSource.addEventListener("click", () => {
+    input.value = "";
+    translate();
+    input.focus();
 });
 
 swapBtn.addEventListener("click", () => {
-    if (sourceSel.value === "auto") return;
     const s = sourceSel.value;
     const t = targetSel.value;
-    sourceSel.value = t;
-    targetSel.value = s;
-    const iv = input.value;
-    const ov = output.value;
-    input.value = ov;
-    output.value = iv;
-    counter.textContent = `${input.value.length} / 5000`;
+
+    if (s === "auto") {
+        const resolvedFrom = detectedLangCode || (t === "en" ? "bn" : "en");
+        resetAutoOption();
+        sourceSel.value = t;
+        targetSel.value = resolvedFrom === t ? (t === "en" ? "bn" : "en") : resolvedFrom;
+    } else {
+        sourceSel.value = t;
+        targetSel.value = s;
+    }
+
+    swapBtn.classList.toggle("rotate-180");
+
+    const prevInput = input.value;
+    const prevOutput = currentTranslation;
+    if (prevOutput) {
+        input.value = prevOutput;
+        setOutput(prevInput);
+    }
+
+    updateInputMeta();
     updateStatus();
     translate();
 });
@@ -186,15 +365,15 @@ function speak(text, lang) {
     speechSynthesis.speak(utterance);
 }
 
-speakSrc.addEventListener("click", () => speak(input.value, sourceSel.value));
-speakTgt.addEventListener("click", () => speak(output.value, targetSel.value));
+speakSrc.addEventListener("click", () => speak(input.value, sourceSel.value === "auto" ? (detectedLangCode || "en") : sourceSel.value));
+speakTgt.addEventListener("click", () => speak(currentTranslation, targetSel.value));
 
 async function copyToClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
         try {
             await navigator.clipboard.writeText(text);
             return true;
-        } catch (_) { }
+        } catch (_) {}
     }
 
     try {
@@ -207,75 +386,101 @@ async function copyToClipboard(text) {
         const ok = document.execCommand("copy");
         document.body.removeChild(ta);
         if (ok) return true;
-    } catch (_) { }
+    } catch (_) {}
 
-    try {
-        output.select();
-        output.setSelectionRange(0, 99999);
-        return document.execCommand("copy");
-    } catch (_) {
-        return false;
-    }
+    return false;
 }
 
 copyBtn.addEventListener("click", async () => {
-    const text = output.value.trim();
+    const text = currentTranslation.trim();
     if (!text) return;
 
     const ok = await copyToClipboard(text);
-    const svg = copyBtn.querySelector("svg");
-
     if (ok) {
-        if (svg) {
-            const original = svg.innerHTML;
-            svg.innerHTML = `<path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-            copyBtn.classList.add("success");
-            setTimeout(() => {
-                svg.innerHTML = original;
-                copyBtn.classList.remove("success");
-            }, 2000);
-        }
+        copyIcon.textContent = "check";
+        copyFeedback.hidden = false;
+        setTimeout(() => {
+            copyIcon.textContent = "content_copy";
+            copyFeedback.hidden = true;
+        }, 2000);
     } else {
-        copyBtn.style.color = "var(--danger, #f87171)";
-        setTimeout(() => { copyBtn.style.color = ""; }, 1500);
+        errEl.textContent = "Copy failed.";
+        setTimeout(() => {
+            errEl.textContent = "";
+        }, 1500);
     }
 });
 
 document.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => {
-        input.value = chip.textContent;
-        counter.textContent = `${input.value.length} / 5000`;
+        input.value = chip.textContent.trim();
+        updateInputMeta();
         translate();
     });
 });
 
+document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".float-phrase");
+    if (!btn) return;
+    const phrase = btn.getAttribute("data-phrase");
+    if (!phrase) return;
+    sourceSel.value = "auto";
+    input.value = phrase;
+    updateInputMeta();
+    updateStatus();
+    translate();
+    input.focus({ preventScroll: true });
+});
+
 const themeToggleBtn = $("themeToggle");
-const sunIcon = themeToggleBtn.querySelector(".sun-icon");
-const moonIcon = themeToggleBtn.querySelector(".moon-icon");
+const themeIcon = $("themeIcon");
 
-const savedTheme = localStorage.getItem("theme");
-const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+function syncThemeIcon() {
+    const isDark = document.documentElement.classList.contains("dark");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+}
+syncThemeIcon();
 
-if (savedTheme === "light" || (!savedTheme && !prefersDark)) {
-    document.documentElement.setAttribute("data-theme", "light");
-    sunIcon.style.display = "none";
-    moonIcon.style.display = "block";
-} else {
-    sunIcon.style.display = "block";
-    moonIcon.style.display = "none";
+function applyThemeToggle() {
+    const isDark = document.documentElement.classList.toggle("dark");
+    try {
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+    } catch (_) {}
+    syncThemeIcon();
 }
 
-themeToggleBtn.addEventListener("click", () => {
-    const currentTheme = document.documentElement.getAttribute("data-theme");
-    if (currentTheme === "light") {
-        document.documentElement.removeAttribute("data-theme");
-        localStorage.setItem("theme", "dark");
-        sunIcon.style.display = "block";
-        moonIcon.style.display = "none";
-    } else {
-        document.documentElement.setAttribute("data-theme", "light");
-        localStorage.setItem("theme", "light");
-        sunIcon.style.display = "none";
-        moonIcon.style.display = "block";
+themeToggleBtn.addEventListener("click", (event) => {
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduceMotion) {
+        applyThemeToggle();
+        return;
     }
+
+    const rect = themeToggleBtn.getBoundingClientRect();
+    const x = event.clientX || rect.left + rect.width / 2;
+    const y = event.clientY || rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+        applyThemeToggle();
+    });
+
+    transition.ready.then(() => {
+        document.documentElement.animate(
+            {
+                clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+            },
+            {
+                duration: 450,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)",
+            }
+        );
+    });
 });
