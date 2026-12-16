@@ -426,12 +426,80 @@ swapBtn.addEventListener("click", () => {
     translate();
 });
 
-function speak(text, lang) {
-    if (!text || !window.speechSynthesis) return;
+let currentAudio = null;
+let ttsSessionId = 0;
+
+function stopSpeech() {
+    ttsSessionId++;
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.src = "";
+        currentAudio = null;
+    }
+    if (window.speechSynthesis) {
+        speechSynthesis.cancel();
+    }
+}
+
+function splitTtsChunks(text, maxLen = 180) {
+    const words = text.trim().split(/\s+/);
+    const chunks = [];
+    let buf = "";
+    for (const w of words) {
+        if (w.length > maxLen) {
+            if (buf) { chunks.push(buf); buf = ""; }
+            for (let i = 0; i < w.length; i += maxLen) {
+                chunks.push(w.slice(i, i + maxLen));
+            }
+            continue;
+        }
+        const candidate = buf ? `${buf} ${w}` : w;
+        if (candidate.length > maxLen) {
+            chunks.push(buf);
+            buf = w;
+        } else {
+            buf = candidate;
+        }
+    }
+    if (buf) chunks.push(buf);
+    return chunks;
+}
+
+function speakFallback(text, lang) {
+    if (!window.speechSynthesis) return;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "auto" ? "en" : lang;
+    utterance.lang = lang;
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
+}
+
+async function speak(text, lang) {
+    const clean = (text || "").trim();
+    if (!clean) return;
+
+    stopSpeech();
+    const mySession = ttsSessionId;
+    const ttsLang = !lang || lang === "auto" ? "en" : lang;
+    const chunks = splitTtsChunks(clean);
+
+    for (const chunk of chunks) {
+        if (mySession !== ttsSessionId) return;
+        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(ttsLang)}&q=${encodeURIComponent(chunk)}`;
+        try {
+            await new Promise((resolve, reject) => {
+                const audio = new Audio(url);
+                currentAudio = audio;
+                audio.onended = resolve;
+                audio.onerror = reject;
+                audio.play().catch(reject);
+            });
+        } catch (_) {
+            if (mySession === ttsSessionId) {
+                speakFallback(clean, ttsLang);
+            }
+            return;
+        }
+    }
 }
 
 speakSrc.addEventListener("click", () => speak(input.value, sourceSel.value === "auto" ? (detectedLangCode || "en") : sourceSel.value));
