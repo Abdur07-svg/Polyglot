@@ -130,6 +130,8 @@ const copyFeedback = $("copyFeedback");
 const swapBtn = $("swap");
 const speakSrc = $("speakSrc");
 const speakTgt = $("speakTgt");
+const didYouMeanWrap = $("didYouMeanWrap");
+const didYouMeanBtn = $("didYouMeanBtn");
 
 function populate(sel, includeAuto) {
     sel.innerHTML = "";
@@ -181,20 +183,69 @@ function setDetectedLanguage(code) {
     }
 }
 
-async function detectLanguage(sampleText, signal) {
+function clearSpellSuggestion() {
+    if (!didYouMeanWrap || !didYouMeanBtn) return;
+    didYouMeanWrap.hidden = true;
+    didYouMeanBtn.textContent = "";
+}
+
+function setSpellSuggestion(data, originalText) {
+    if (!didYouMeanWrap || !didYouMeanBtn) return false;
+    const entry = data && Array.isArray(data[7]) ? data[7] : null;
+    const kind = entry && Array.isArray(entry[2]) ? entry[2][0] : 1;
+    if (!entry || kind !== 1) {
+        clearSpellSuggestion();
+        return false;
+    }
+    const raw = entry[1] || entry[0] || "";
+    if (!raw || typeof raw !== "string") {
+        clearSpellSuggestion();
+        return false;
+    }
+    const cleaned = raw.replace(/<[^>]*>/g, "").trim();
+    if (!cleaned || cleaned.toLowerCase() === originalText.trim().toLowerCase()) {
+        clearSpellSuggestion();
+        return false;
+    }
+    didYouMeanBtn.textContent = cleaned;
+    didYouMeanWrap.hidden = false;
+    return true;
+}
+
+async function queryGoogleSingle(sampleText, sl, tl, signal) {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=qca`;
+    const res = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: `q=${encodeURIComponent(sampleText.slice(0, 1000))}`,
+        signal,
+    });
+    return res.json();
+}
+
+async function fetchAuxInfo(sampleText, src, tgt, signal) {
     try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t`;
-        const res = await fetch(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: `q=${encodeURIComponent(sampleText.slice(0, 500))}`,
-            signal,
-        });
-        const data = await res.json();
-        if (data && typeof data[2] === "string" && sourceSel.value === "auto") {
+        const data = await queryGoogleSingle(sampleText, src, tgt, signal);
+        if (src === "auto" && data && typeof data[2] === "string" && sourceSel.value === "auto") {
             setDetectedLanguage(data[2]);
+        }
+
+        if (setSpellSuggestion(data, sampleText)) return;
+
+        // When source is 'auto', Google often skips spell-check or returns transliteration ([6]);
+        // retry with the detected language or 'en' for Latin text.
+        if (src === "auto") {
+            const detected = data && typeof data[2] === "string" ? data[2] : "";
+            if (detected && detected !== "auto") {
+                const retryData = await queryGoogleSingle(sampleText, detected, tgt, signal);
+                if (setSpellSuggestion(retryData, sampleText)) return;
+            }
+            if (/^[\x00-\x7F]+$/.test(sampleText) && detected !== "en") {
+                const enData = await queryGoogleSingle(sampleText, "en", tgt, signal);
+                setSpellSuggestion(enData, sampleText);
+            }
         }
     } catch (_) {}
 }
@@ -235,6 +286,7 @@ async function translate() {
         if (controller) controller.abort();
         loader.hidden = true;
         resetAutoOption();
+        clearSpellSuggestion();
         setOutput("");
         return;
     }
@@ -253,9 +305,8 @@ async function translate() {
             .join("\n\n");
 
         if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
-            if (src === "auto") {
-                detectLanguage(cleanedText, controller.signal);
-            }
+            clearSpellSuggestion();
+            fetchAuxInfo(cleanedText, src, tgt, controller.signal);
             const res = await fetch(APPS_SCRIPT_URL, {
                 method: "POST",
                 headers: {
@@ -268,7 +319,7 @@ async function translate() {
             const translatedText = await res.text();
             setOutput(translatedText);
         } else {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t`;
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t&dt=qca`;
 
             const res = await fetch(url, {
                 method: "POST",
@@ -283,6 +334,7 @@ async function translate() {
             if (src === "auto" && data && typeof data[2] === "string") {
                 setDetectedLanguage(data[2]);
             }
+            setSpellSuggestion(data, cleanedText);
 
             if (data && data[0]) {
                 setOutput(
@@ -311,6 +363,15 @@ function debounceTranslate() {
 }
 
 input.addEventListener("input", debounceTranslate);
+didYouMeanBtn.addEventListener("click", () => {
+    const suggestion = didYouMeanBtn.textContent.trim();
+    if (!suggestion) return;
+    input.value = suggestion;
+    clearSpellSuggestion();
+    updateInputMeta();
+    translate();
+    input.focus();
+});
 sourceSel.addEventListener("change", () => {
     if (sourceSel.value !== "auto") {
         resetAutoOption();

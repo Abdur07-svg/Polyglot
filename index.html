@@ -306,6 +306,11 @@
               ></textarea>
             </div>
 
+            <div id="didYouMeanWrap" hidden class="pt-gutter-sm pb-gutter-xs flex items-center flex-wrap gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span>Did you mean:</span>
+              <button id="didYouMeanBtn" type="button" class="italic font-semibold text-light-secondary dark:text-dark-secondary hover:text-light-primary dark:hover:text-dark-primary underline underline-offset-4 cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"></button>
+            </div>
+
             <div class="flex items-center justify-between pt-gutter-sm md:pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant">
               <div class="flex items-center gap-gutter-xs">
                 <button id="speakSrc" type="button" title="Read aloud" aria-label="Speak source text" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
@@ -330,6 +335,11 @@
                 <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
                 <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
               </div>
+            </div>
+
+            <div id="didYouMeanWrap" hidden class="pt-gutter-sm pb-gutter-xs flex items-center flex-wrap gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span>Did you mean:</span>
+              <button id="didYouMeanBtn" type="button" class="italic font-semibold text-light-secondary dark:text-dark-secondary hover:text-light-primary dark:hover:text-dark-primary underline underline-offset-4 cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"></button>
             </div>
 
             <div class="flex items-center justify-between pt-gutter-sm md:pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant">
@@ -388,6 +398,6 @@
     </footer>
   </div>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
