@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <rect width="120" height="120" rx="26" fill="#FAF6EE" />
 
-  <!-- Top-left Navy Speech Bubble ("A") -->
+  <!-- Top-left Navy Speech Bubble ("P") -->
   <path
     d="M27 14 H51 A11 11 0 0 1 62 25 V47 A11 11 0 0 1 51 58 H36 L23 68 L26 58 H27 A11 11 0 0 1 16 47 V25 A11 11 0 0 1 27 14 Z"
     fill="#111C2D"
   />
   <path
-    d="M39 24.5 L29.5 47 H34.2 L36.1 42.2 H41.9 L43.8 47 H48.5 L39 24.5 Z M37.5 38.4 L39 34.4 L40.5 38.4 H37.5 Z"
+    d="M31.5 23.5 H41 C45.8 23.5 48.8 26.4 48.8 30.8 C48.8 35.2 45.8 38.1 41 38.1 H36.3 V47.5 H31.5 V23.5 Z M36.3 27.6 V34 H40.5 C42.6 34 43.9 32.8 43.9 30.8 C43.9 28.8 42.6 27.6 40.5 27.6 H36.3 Z"
     fill="#FFFFFF"
   />
 

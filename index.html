@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Polyglot — Universal Translator</title>
   <meta name="description" content="Translate instantly between 100+ languages with Polyglot — a beautiful, lightning-fast universal translator." />
-  <link rel="icon" type="image/svg+xml" href="assets/pg-logo.svg?v=3" />
-  <link rel="apple-touch-icon" href="assets/pg-logo.svg?v=3" />
+  <link rel="icon" type="image/svg+xml" href="assets/pg-logo.svg?v=4" />
+  <link rel="apple-touch-icon" href="assets/pg-logo.svg?v=4" />
 
   <script>
     (function () {
@@ -188,9 +188,8 @@
 
   <div class="relative min-h-screen flex flex-col justify-between overflow-x-hidden biophilic-wash">
 
-    <!-- Desktop-only Floating Multilingual Words in Empty Side Margins -->
     <div class="hidden xl:block pointer-events-none select-none absolute inset-0 overflow-hidden z-20">
-      <!-- Left Margin -->
+
       <button type="button" data-phrase="ভাষার সীমানা পেরিয়ে প্রতিটি কথায় সংযোগ গড়ে তুলুন।" style="--dur: 11s; --delay: 0s;" class="float-word float-phrase pointer-events-auto cursor-pointer absolute top-[18%] left-[2.5%] px-3 py-1.5 rounded-full border border-light-outline-variant/40 dark:border-dark-outline-variant/35 bg-light-surface-container-low/50 dark:bg-dark-surface-container/40 font-display italic text-sm text-light-primary/55 dark:text-dark-primary/45 hover:text-light-primary dark:hover:text-dark-primary hover:border-light-primary/50 dark:hover:border-dark-primary/50 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-150">
         ভাষার সীমানা পেরিয়ে…
       </button>
@@ -204,7 +203,6 @@
         “Every voice understood”
       </button>
 
-      <!-- Right Margin -->
       <button type="button" data-phrase="تواصل مع العالم بسهولة وبلا أي حواجز لغوية." style="--dur: 12s; --delay: -1.5s;" class="float-word-alt float-phrase pointer-events-auto cursor-pointer absolute top-[20%] right-[2.5%] px-3 py-1.5 rounded-full border border-light-outline-variant/40 dark:border-dark-outline-variant/35 bg-light-surface-container-low/50 dark:bg-dark-surface-container/40 font-display italic text-sm text-light-secondary/55 dark:text-dark-secondary/45 hover:text-light-secondary dark:hover:text-dark-secondary hover:border-light-secondary/50 dark:hover:border-dark-secondary/50 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-150">
         تواصل بلا حواجز
       </button>
@@ -219,16 +217,19 @@
       </button>
     </div>
 
-    <!-- Editorial Masthead Header -->
     <header class="relative z-10 w-full max-w-6xl mx-auto px-gutter-md md:px-gutter-xl pt-gutter-md md:pt-gutter-lg pb-gutter-sm md:pb-gutter-md flex items-center justify-between border-b border-light-outline-variant/70 dark:border-dark-outline-variant">
       <a href="#" aria-label="Polyglot home" class="inline-flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
-        <img src="assets/pg-logo.svg?v=3" alt="Polyglot logo" class="w-9 h-9 md:w-10 md:h-10 rounded-md shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant" />
+        <img src="assets/pg-logo.svg?v=4" alt="Polyglot logo" class="w-9 h-9 md:w-10 md:h-10 rounded-md shadow-sm border border-light-outline-variant/60 dark:border-dark-outline-variant" />
         <span class="font-headline text-title-md tracking-wide text-light-on-surface dark:text-dark-on-surface">
           Polyglot
         </span>
       </a>
 
       <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+        <button id="historyToggle" type="button" aria-label="Open history and saved translations" title="History & Saved" class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-title-md">history</span>
+        </button>
+
         <button id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle dark/light mode" class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
           <span id="themeIcon" class="material-symbols-outlined text-title-md">dark_mode</span>
         </button>
@@ -243,10 +244,8 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
     <main class="relative z-10 w-full max-w-5xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-md md:py-gutter-xl flex-1 flex flex-col items-center md:justify-center gap-gutter-lg md:gap-gutter-xl">
 
-      <!-- Organic Editorial Hero -->
       <section aria-labelledby="hero-heading" class="text-center max-w-2xl mx-auto flex flex-col items-center gap-gutter-sm md:gap-gutter-md pt-gutter-xs md:pt-0">
         <div class="inline-flex items-center gap-gutter-xs md:gap-gutter-sm px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <span class="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary" aria-hidden="true">eco</span>
@@ -262,37 +261,90 @@
         </p>
       </section>
 
-      <!-- Organic Editorial Folio Translator -->
-      <section aria-label="Translation workspace" class="w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant shadow-[0_16px_40px_-12px_rgba(20,66,38,0.08)] md:shadow-[0_20px_50px_-15px_rgba(20,66,38,0.08)] overflow-hidden">
+      <section aria-label="Translation workspace" class="relative w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant shadow-[0_16px_40px_-12px_rgba(20,66,38,0.08)] md:shadow-[0_20px_50px_-15px_rgba(20,66,38,0.08)]">
 
-        <!-- Language Controls Header -->
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-gutter-xs md:gap-gutter-md px-gutter-sm md:px-gutter-lg py-gutter-sm md:py-gutter-md border-b border-light-outline-variant/70 dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
-          <!-- Source Language -->
-          <div class="flex items-center gap-gutter-sm">
-            <label class="inline-flex items-center gap-gutter-sm w-full md:max-w-xs" for="sourceLang">
-              <span class="hidden md:inline font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">FROM</span>
-              <select id="sourceLang" aria-label="Source language" class="w-full rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg pl-gutter-sm md:pl-gutter-md pr-gutter-lg md:pr-gutter-xl py-gutter-xs md:py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary"></select>
-            </label>
+        <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-gutter-xs md:gap-gutter-md px-gutter-sm md:px-gutter-lg py-gutter-sm md:py-gutter-xs border-b border-light-outline-variant/70 dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-t-xl">
+
+          <select id="sourceLang" aria-label="Source language" class="sr-only" tabindex="-1"></select>
+          <select id="targetLang" aria-label="Target language" class="sr-only" tabindex="-1"></select>
+
+          <div class="flex items-center min-w-0">
+
+            <button id="fromMobileBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="flex md:hidden items-center justify-between gap-1.5 w-full px-gutter-sm py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary font-label text-label-lg truncate">
+              <span id="fromMobileLabel" class="truncate">Detect language</span>
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div class="hidden md:flex items-center gap-1 min-w-0">
+              <div id="fromTabs" class="flex items-center gap-1 min-w-0"></div>
+              <button id="fromMoreBtn" type="button" aria-label="All source languages" aria-haspopup="listbox" aria-expanded="false" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Swap Button -->
           <button id="swap" type="button" title="Swap languages" aria-label="Swap source and target languages" class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary hover:bg-light-primary-container/10 dark:hover:border-dark-primary transition-transform duration-swap-rotate ease-swap-rotate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
             <span class="material-symbols-outlined text-title-md">swap_horiz</span>
           </button>
 
-          <!-- Target Language -->
-          <div class="flex items-center justify-end gap-gutter-sm">
-            <label class="inline-flex items-center gap-gutter-sm w-full md:max-w-xs justify-end" for="targetLang">
-              <span class="hidden md:inline font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">TO</span>
-              <select id="targetLang" aria-label="Target language" class="w-full rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg pl-gutter-sm md:pl-gutter-md pr-gutter-lg md:pr-gutter-xl py-gutter-xs md:py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary"></select>
-            </label>
+          <div class="flex items-center justify-end min-w-0">
+
+            <button id="toMobileBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="flex md:hidden items-center justify-between gap-1.5 w-full px-gutter-sm py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary font-label text-label-lg truncate">
+              <span id="toMobileLabel" class="truncate">Bengali</span>
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div class="hidden md:flex items-center justify-end gap-1 min-w-0">
+              <div id="toTabs" class="flex items-center gap-1 min-w-0"></div>
+              <button id="toMoreBtn" type="button" aria-label="All target languages" aria-haspopup="listbox" aria-expanded="false" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
           </div>
+
+          <div id="langPickerPanel" hidden role="dialog" aria-label="Select language" class="absolute left-0 right-0 top-full z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container border-b border-x border-light-outline-variant/80 dark:border-dark-outline-variant rounded-b-xl shadow-2xl overflow-hidden">
+            <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container-low">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">search</span>
+              <input id="langSearch" type="text" placeholder="Search languages…" autocomplete="off" class="flex-1 border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0" />
+              <button id="langSearchClear" type="button" hidden aria-label="Clear search" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-base">close</span>
+              </button>
+              <button id="langPickerClose" type="button" aria-label="Close language picker" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-title-md">expand_less</span>
+              </button>
+            </div>
+            <div id="langGrid" role="listbox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1 p-gutter-md max-h-72 overflow-y-auto"></div>
+          </div>
+
         </div>
 
-        <!-- Dual Translation Panes -->
-        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant/60 dark:divide-dark-outline-variant">
-          <!-- Source Text Pane -->
-          <div class="flex flex-col justify-between p-gutter-md md:p-gutter-lg min-h-36 md:min-h-64">
+        <div id="panel-text" class="relative grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant/60 dark:divide-dark-outline-variant">
+
+          <div id="handwriteWrap" hidden class="absolute left-1/2 -translate-x-1/2 top-44 mt-2 md:top-0 md:mt-2 z-30 w-[calc(100%-1.5rem)] max-w-[460px] rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Handwriting Pad</span>
+              <div class="flex items-center gap-1">
+                <button id="hwUndo" type="button" title="Undo stroke (Backspace)" aria-label="Undo last stroke" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-title-md">undo</span>
+                </button>
+                <button id="hwEnter" type="button" title="Insert text / New line (Enter)" aria-label="Insert top suggestion or new line" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-title-md">keyboard_return</span>
+                </button>
+                <button id="hwClear" type="button" title="Clear canvas (Delete)" aria-label="Clear handwriting" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-terracotta-clay hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-title-md">ink_eraser</span>
+                </button>
+                <button id="hwClose" type="button" title="Close handwriting" aria-label="Close handwriting pad" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-title-md">close</span>
+                </button>
+              </div>
+            </div>
+            <canvas id="handwriteCanvas" class="w-full h-44 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/70 dark:bg-dark-surface-container-high/70 cursor-crosshair touch-none"></canvas>
+            <div id="handwriteCandidates" class="flex items-center gap-2 h-9 overflow-x-auto overflow-y-hidden">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70">Draw letters or words above…</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between p-gutter-md md:p-gutter-lg min-h-44 md:min-h-[272px]">
             <div class="relative flex-1">
               <label for="input" class="sr-only">Text to translate</label>
               <textarea
@@ -316,6 +368,9 @@
                 <button id="speakSrc" type="button" title="Read aloud" aria-label="Speak source text" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   <span class="material-symbols-outlined text-title-md">volume_up</span>
                 </button>
+                <button id="handwriteToggle" type="button" title="Handwriting input" aria-label="Toggle handwriting input" aria-pressed="false" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md">draw</span>
+                </button>
                 <button id="clearSource" type="button" title="Clear source text" aria-label="Clear source text" hidden class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   <span class="material-symbols-outlined text-title-md">close</span>
                 </button>
@@ -326,8 +381,7 @@
             </div>
           </div>
 
-          <!-- Target Translation Pane -->
-          <div class="flex flex-col justify-between p-gutter-md md:p-gutter-lg min-h-36 md:min-h-64 bg-light-surface-container-low/60 dark:bg-dark-surface-container-low">
+          <div class="flex flex-col justify-between p-gutter-md md:p-gutter-lg min-h-44 md:min-h-[272px] bg-light-surface-container-low/60 dark:bg-dark-surface-container-low">
             <div class="relative flex-1">
               <p id="output" aria-live="polite" class="font-body text-body-md md:text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-pre-wrap">Translation appears here...</p>
               <div id="loader" role="status" aria-label="Translating" hidden class="absolute inset-0 flex items-center justify-center gap-2 pointer-events-none">
@@ -337,11 +391,6 @@
               </div>
             </div>
 
-            <div id="didYouMeanWrap" hidden class="pt-gutter-sm pb-gutter-xs flex items-center flex-wrap gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span>Did you mean:</span>
-              <button id="didYouMeanBtn" type="button" class="italic font-semibold text-light-secondary dark:text-dark-secondary hover:text-light-primary dark:hover:text-dark-primary underline underline-offset-4 cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"></button>
-            </div>
-
             <div class="flex items-center justify-between pt-gutter-sm md:pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant">
               <div class="flex items-center gap-gutter-xs">
                 <button id="speakTgt" type="button" title="Read aloud" aria-label="Speak translation" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
@@ -349,6 +398,9 @@
                 </button>
                 <button id="copy" type="button" title="Copy translation" aria-label="Copy translation text" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   <span id="copyIcon" class="material-symbols-outlined text-title-md">content_copy</span>
+                </button>
+                <button id="saveBtn" type="button" title="Save translation" aria-label="Save translation" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-secondary dark:hover:text-dark-secondary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span id="saveIcon" class="material-symbols-outlined text-title-md">star</span>
                 </button>
               </div>
               <div class="flex items-center gap-gutter-sm">
@@ -360,9 +412,9 @@
             </div>
           </div>
         </div>
+
       </section>
 
-      <!-- Quick Phrases & Status -->
       <section class="w-full flex flex-col items-center gap-gutter-sm md:gap-gutter-md">
         <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Quick Phrases
@@ -384,11 +436,10 @@
       </section>
     </main>
 
-    <!-- Editorial Footer -->
     <footer class="relative z-10 w-full border-t border-light-outline-variant/70 dark:border-dark-outline-variant bg-light-surface-container-low/70 dark:bg-dark-surface-container py-gutter-md md:py-gutter-lg px-gutter-md md:px-gutter-xl">
       <div class="max-w-5xl mx-auto flex flex-col items-center gap-gutter-xs text-center">
         <div class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface">
-          <img src="assets/pg-logo.svg?v=3" alt="" class="w-5 h-5 rounded-sm border border-light-outline-variant/50 dark:border-dark-outline-variant" />
+          <img src="assets/pg-logo.svg?v=4" alt="" class="w-5 h-5 rounded-sm border border-light-outline-variant/50 dark:border-dark-outline-variant" />
           <span class="font-headline text-label-lg">Polyglot</span>
         </div>
         <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
@@ -398,6 +449,32 @@
     </footer>
   </div>
 
-  <script src="script.js?v=4"></script>
+  <div id="historyDrawer" hidden role="dialog" aria-modal="true" aria-label="History and saved translations" class="fixed inset-0 z-50 flex justify-end">
+    <div id="historyBackdrop" class="fixed inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+    <aside class="relative z-10 w-full max-w-md h-full bg-light-surface dark:bg-dark-surface border-l border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between px-gutter-md py-gutter-md border-b border-light-outline-variant/70 dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-xs">
+          <button id="tabHistory" type="button" class="px-gutter-md py-1.5 rounded-full font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">
+            History <span id="historyCount" class="font-mono text-mono-sm opacity-80">0</span>
+          </button>
+          <button id="tabSaved" type="button" class="px-gutter-md py-1.5 rounded-full font-label text-label-lg bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant transition-colors">
+            Saved <span id="savedCount" class="font-mono text-mono-sm opacity-80">0</span>
+          </button>
+        </div>
+        <button id="historyClose" type="button" aria-label="Close panel" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+
+      <div id="historyList" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-sm"></div>
+
+      <div class="px-gutter-md py-gutter-sm border-t border-light-outline-variant/70 dark:border-dark-outline-variant flex items-center justify-between">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Stored locally in your browser</span>
+        <button id="clearHistoryBtn" type="button" class="font-label text-label-sm text-terracotta-clay dark:text-dark-secondary hover:underline">Clear all</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="script.js?v=18"></script>
 </body>
 </html>

@@ -157,6 +157,8 @@ function resetAutoOption() {
     const autoOpt = sourceSel.querySelector('option[value="auto"]');
     if (autoOpt) autoOpt.textContent = "🔍 Detect language";
     detectedLangCode = "";
+    if (typeof renderLangBars === "function") renderLangBars();
+
 }
 
 function setDetectedLanguage(code) {
@@ -181,6 +183,8 @@ function setDetectedLanguage(code) {
         } catch (_) {}
         autoOpt.textContent = `🔍 ${displayName}`;
     }
+    if (typeof renderLangBars === "function") renderLangBars();
+
 }
 
 function clearSpellSuggestion() {
@@ -234,8 +238,6 @@ async function fetchAuxInfo(sampleText, src, tgt, signal) {
 
         if (setSpellSuggestion(data, sampleText)) return;
 
-        // When source is 'auto', Google often skips spell-check or returns transliteration ([6]);
-        // retry with the detected language or 'en' for Latin text.
         if (src === "auto") {
             const detected = data && typeof data[2] === "string" ? data[2] : "";
             if (detected && detected !== "auto") {
@@ -261,6 +263,7 @@ function setOutput(text) {
         output.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
         output.classList.add("text-light-on-surface", "dark:text-dark-on-surface");
     }
+    if (typeof syncSaveButton === "function") syncSaveButton();
 }
 
 function updateInputMeta() {
@@ -318,6 +321,9 @@ async function translate() {
 
             const translatedText = await res.text();
             setOutput(translatedText);
+            if (translatedText) {
+                addToHistory(text, translatedText, detectedLangCode || src, tgt);
+            }
         } else {
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t&dt=qca`;
 
@@ -337,11 +343,13 @@ async function translate() {
             setSpellSuggestion(data, cleanedText);
 
             if (data && data[0]) {
-                setOutput(
-                    data[0]
-                        .map((item) => (item && item[0] ? item[0] : ""))
-                        .join("")
-                );
+                const translatedText = data[0]
+                    .map((item) => (item && item[0] ? item[0] : ""))
+                    .join("");
+                setOutput(translatedText);
+                if (translatedText) {
+                    addToHistory(text, translatedText, (data && data[2]) || src, tgt);
+                }
             } else {
                 setOutput("");
             }
@@ -544,4 +552,651 @@ themeToggleBtn.addEventListener("click", (event) => {
             }
         );
     });
+});
+
+const HISTORY_KEY = "polyglot_history_v1";
+const SAVED_KEY = "polyglot_saved_v1";
+
+const historyToggle = $("historyToggle");
+const historyDrawer = $("historyDrawer");
+const historyBackdrop = $("historyBackdrop");
+const historyClose = $("historyClose");
+const tabHistory = $("tabHistory");
+const tabSaved = $("tabSaved");
+const historyCountEl = $("historyCount");
+const savedCountEl = $("savedCount");
+const historyList = $("historyList");
+const clearHistoryBtn = $("clearHistoryBtn");
+const saveBtn = $("saveBtn");
+const saveIcon = $("saveIcon");
+
+let activeDrawerTab = "history";
+
+function readStore(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function writeStore(key, items) {
+    try {
+        localStorage.setItem(key, JSON.stringify(items));
+    } catch (_) {}
+}
+
+function getLangName(code) {
+    const found = LANGUAGES.find((l) => l.code.toLowerCase() === String(code || "").toLowerCase());
+    return found ? `${found.flag} ${found.name}` : String(code || "auto").toUpperCase();
+}
+
+function isCurrentSaved() {
+    const srcText = input.value.trim();
+    const tgtText = currentTranslation.trim();
+    if (!srcText || !tgtText) return false;
+    return readStore(SAVED_KEY).some((item) => item.srcText === srcText && item.tgtText === tgtText && item.tgt === targetSel.value);
+}
+
+function syncSaveButton() {
+    if (!saveBtn || !saveIcon) return;
+    const saved = isCurrentSaved();
+    saveIcon.textContent = saved ? "bookmark" : "star";
+    saveBtn.classList.toggle("text-light-secondary", saved);
+    saveBtn.classList.toggle("dark:text-dark-secondary", saved);
+    saveBtn.title = saved ? "Saved" : "Save translation";
+    updateStoreCounts();
+}
+
+function updateStoreCounts() {
+    if (historyCountEl) historyCountEl.textContent = String(readStore(HISTORY_KEY).length);
+    if (savedCountEl) savedCountEl.textContent = String(readStore(SAVED_KEY).length);
+}
+
+function addToHistory(srcText, tgtText, src, tgt) {
+    if (!srcText || !tgtText) return;
+    const items = readStore(HISTORY_KEY);
+    if (items[0] && items[0].srcText === srcText && items[0].tgt === tgt) {
+        items[0].tgtText = tgtText;
+        items[0].ts = Date.now();
+    } else {
+        items.unshift({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            srcText,
+            tgtText,
+            src,
+            tgt,
+            ts: Date.now(),
+        });
+    }
+    writeStore(HISTORY_KEY, items.slice(0, 30));
+    syncSaveButton();
+    if (!historyDrawer.hidden) renderDrawerList();
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function renderDrawerList() {
+    updateStoreCounts();
+
+    const key = activeDrawerTab === "saved" ? SAVED_KEY : HISTORY_KEY;
+    const items = readStore(key);
+
+    if (!items.length) {
+        historyList.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center text-center py-12 gap-2 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-3xl opacity-60">${activeDrawerTab === "saved" ? "star" : "history"}</span>
+            <p class="font-body text-body-md">${activeDrawerTab === "saved" ? "No saved translations yet." : "Your translation history will appear here."}</p>
+        </div>`;
+        return;
+    }
+
+    historyList.innerHTML = items
+        .map(
+            (item) => `
+        <div data-id="${escapeHtml(item.id)}" class="drawer-item group p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant hover:border-light-primary/60 dark:hover:border-dark-primary/60 transition-colors cursor-pointer flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${escapeHtml(getLangName(item.src))} → ${escapeHtml(getLangName(item.tgt))}</span>
+                <button type="button" data-delete="${escapeHtml(item.id)}" aria-label="Delete item" class="delete-entry inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-surface-variant hover:text-terracotta-clay dark:hover:text-dark-secondary">
+                    <span class="material-symbols-outlined text-base">close</span>
+                </button>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface line-clamp-2">${escapeHtml(item.srcText)}</p>
+            <p class="font-body text-body-md text-light-primary dark:text-dark-primary line-clamp-2">${escapeHtml(item.tgtText)}</p>
+        </div>`
+        )
+        .join("");
+}
+
+function setDrawerTab(tab) {
+    activeDrawerTab = tab;
+    const isHist = tab === "history";
+    tabHistory.className = isHist
+        ? "px-gutter-md py-1.5 rounded-full font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors"
+        : "px-gutter-md py-1.5 rounded-full font-label text-label-lg bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant transition-colors";
+    tabSaved.className = !isHist
+        ? "px-gutter-md py-1.5 rounded-full font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors"
+        : "px-gutter-md py-1.5 rounded-full font-label text-label-lg bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant transition-colors";
+    renderDrawerList();
+}
+
+function openDrawer() {
+    historyDrawer.hidden = false;
+    renderDrawerList();
+}
+
+function closeDrawer() {
+    historyDrawer.hidden = true;
+}
+
+if (historyToggle) historyToggle.addEventListener("click", openDrawer);
+if (historyClose) historyClose.addEventListener("click", closeDrawer);
+if (historyBackdrop) historyBackdrop.addEventListener("click", closeDrawer);
+if (tabHistory) tabHistory.addEventListener("click", () => setDrawerTab("history"));
+if (tabSaved) tabSaved.addEventListener("click", () => setDrawerTab("saved"));
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && historyDrawer && !historyDrawer.hidden) closeDrawer();
+});
+
+if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener("click", () => {
+        const key = activeDrawerTab === "saved" ? SAVED_KEY : HISTORY_KEY;
+        writeStore(key, []);
+        syncSaveButton();
+        renderDrawerList();
+    });
+}
+
+if (historyList) {
+    historyList.addEventListener("click", (e) => {
+        const delBtn = e.target.closest(".delete-entry");
+        const key = activeDrawerTab === "saved" ? SAVED_KEY : HISTORY_KEY;
+        const items = readStore(key);
+
+        if (delBtn) {
+            e.stopPropagation();
+            const id = delBtn.getAttribute("data-delete");
+            writeStore(key, items.filter((i) => i.id !== id));
+            syncSaveButton();
+            renderDrawerList();
+            return;
+        }
+
+        const card = e.target.closest(".drawer-item");
+        if (!card) return;
+        const found = items.find((i) => i.id === card.getAttribute("data-id"));
+        if (!found) return;
+
+        if (LANGUAGES.some((l) => l.code === found.src)) sourceSel.value = found.src;
+        if (LANGUAGES.some((l) => l.code === found.tgt)) targetSel.value = found.tgt;
+        input.value = found.srcText;
+        setOutput(found.tgtText);
+        updateInputMeta();
+        updateStatus();
+        syncSaveButton();
+        closeDrawer();
+    });
+}
+
+if (saveBtn) {
+    saveBtn.addEventListener("click", () => {
+        const srcText = input.value.trim();
+        const tgtText = currentTranslation.trim();
+        if (!srcText || !tgtText) return;
+
+        const saved = readStore(SAVED_KEY);
+        const idx = saved.findIndex((i) => i.srcText === srcText && i.tgtText === tgtText && i.tgt === targetSel.value);
+        if (idx >= 0) {
+            saved.splice(idx, 1);
+        } else {
+            saved.unshift({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                srcText,
+                tgtText,
+                src: detectedLangCode || sourceSel.value,
+                tgt: targetSel.value,
+                ts: Date.now(),
+            });
+        }
+        writeStore(SAVED_KEY, saved.slice(0, 50));
+        syncSaveButton();
+        if (!historyDrawer.hidden) renderDrawerList();
+    });
+}
+updateStoreCounts();
+
+const fromTabsEl = $("fromTabs");
+const toTabsEl = $("toTabs");
+const fromMoreBtn = $("fromMoreBtn");
+const toMoreBtn = $("toMoreBtn");
+const fromMobileBtn = $("fromMobileBtn");
+const toMobileBtn = $("toMobileBtn");
+const fromMobileLabel = $("fromMobileLabel");
+const toMobileLabel = $("toMobileLabel");
+const langPickerPanel = $("langPickerPanel");
+const langSearch = $("langSearch");
+const langSearchClear = $("langSearchClear");
+const langPickerClose = $("langPickerClose");
+const langGrid = $("langGrid");
+
+let pickerTarget = null;
+let recentFromCodes = ["en", "bn"];
+let recentToCodes = ["bn", "en", "es"];
+
+function getLangDisplay(code, isFrom) {
+    if (code === "auto" && isFrom) {
+        if (detectedLangCode) {
+            const m = LANGUAGES.find((l) => l.code === detectedLangCode);
+            return m ? `${m.name} (Detected)` : `${detectedLangCode.toUpperCase()} (Detected)`;
+        }
+        return "Detect language";
+    }
+    const found = LANGUAGES.find((l) => l.code === code);
+    return found ? found.name : code;
+}
+
+function buildQuickTabList(selectedCode, recents, includeAuto) {
+    const list = [];
+    if (includeAuto) list.push("auto");
+    if (selectedCode !== "auto" && !list.includes(selectedCode)) {
+        list.push(selectedCode);
+    }
+    for (const c of recents) {
+        if (list.length >= 3) break;
+        if (!list.includes(c)) list.push(c);
+    }
+    return list;
+}
+
+function renderTabGroup(container, codes, activeCode, isFrom) {
+    if (!container) return;
+    container.innerHTML = "";
+    codes.forEach((code) => {
+        const isActive = code === activeCode;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.code = code;
+        btn.textContent = getLangDisplay(code, isFrom);
+        btn.className = isActive
+            ? "px-3 py-2 text-label-lg font-label text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary whitespace-nowrap transition-colors"
+            : "px-3 py-2 text-label-lg font-label text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high/60 dark:hover:bg-dark-surface-container-high/60 rounded-t-md border-b-2 border-transparent whitespace-nowrap transition-colors";
+        btn.addEventListener("click", () => selectLanguage(isFrom ? "from" : "to", code));
+        container.appendChild(btn);
+    });
+}
+
+function renderLangBars() {
+    const fromCode = sourceSel.value || "auto";
+    const toCode = targetSel.value || "bn";
+
+    if (fromMobileLabel) fromMobileLabel.textContent = getLangDisplay(fromCode, true);
+    if (toMobileLabel) toMobileLabel.textContent = getLangDisplay(toCode, false);
+
+    const fromList = buildQuickTabList(fromCode, recentFromCodes, true);
+    const toList = buildQuickTabList(toCode, recentToCodes, false);
+    renderTabGroup(fromTabsEl, fromList, fromCode, true);
+    renderTabGroup(toTabsEl, toList, toCode, false);
+}
+
+function selectLanguage(side, code) {
+    if (side === "from") {
+        if (code !== "auto") {
+            recentFromCodes = [code, ...recentFromCodes.filter((c) => c !== code)].slice(0, 3);
+            resetAutoOption();
+        }
+        sourceSel.value = code;
+    } else {
+        recentToCodes = [code, ...recentToCodes.filter((c) => c !== code)].slice(0, 3);
+        targetSel.value = code;
+    }
+    renderLangBars();
+
+    updateStatus();
+    closeLangPicker();
+    translate();
+}
+
+function renderLangGrid(query = "") {
+    if (!langGrid || !pickerTarget) return;
+    const isFrom = pickerTarget === "from";
+    const activeCode = isFrom ? sourceSel.value : targetSel.value;
+    const q = query.trim().toLowerCase();
+
+    const filtered = LANGUAGES.filter((l) => {
+        if (!isFrom && l.code === "auto") return false;
+        if (!q) return true;
+        return l.name.toLowerCase().includes(q) || l.code.toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+        langGrid.innerHTML = `<p class="col-span-full text-center py-6 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No matching languages found.</p>`;
+        return;
+    }
+
+    langGrid.innerHTML = filtered
+        .map((l) => {
+            const isSelected = l.code === activeCode;
+            return `<button type="button" role="option" aria-selected="${isSelected}" data-lang="${escapeHtml(l.code)}" class="lang-opt flex items-center justify-between gap-2 px-3 py-2 rounded-md text-left font-label text-label-lg transition-colors ${
+                isSelected
+                    ? "bg-light-primary/12 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary"
+                    : "text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+            }">
+                <span class="truncate">${escapeHtml(l.flag)} ${escapeHtml(l.name)}</span>
+                ${isSelected ? '<span class="material-symbols-outlined text-base shrink-0">check</span>' : ""}
+            </button>`;
+        })
+        .join("");
+}
+
+function openLangPicker(side) {
+    if (!langPickerPanel) return;
+    if (pickerTarget === side && !langPickerPanel.hidden) {
+        closeLangPicker();
+        return;
+    }
+    pickerTarget = side;
+    langPickerPanel.hidden = false;
+    if (langSearch) {
+        langSearch.value = "";
+        if (langSearchClear) langSearchClear.hidden = true;
+    }
+    renderLangGrid("");
+    if (langSearch) langSearch.focus();
+}
+
+function closeLangPicker() {
+    if (!langPickerPanel) return;
+    langPickerPanel.hidden = true;
+    pickerTarget = null;
+}
+
+if (fromMoreBtn) fromMoreBtn.addEventListener("click", (e) => { e.stopPropagation(); openLangPicker("from"); });
+if (toMoreBtn) toMoreBtn.addEventListener("click", (e) => { e.stopPropagation(); openLangPicker("to"); });
+if (fromMobileBtn) fromMobileBtn.addEventListener("click", (e) => { e.stopPropagation(); openLangPicker("from"); });
+if (toMobileBtn) toMobileBtn.addEventListener("click", (e) => { e.stopPropagation(); openLangPicker("to"); });
+if (langPickerClose) langPickerClose.addEventListener("click", closeLangPicker);
+
+if (langSearch) {
+    langSearch.addEventListener("input", () => {
+        if (langSearchClear) langSearchClear.hidden = langSearch.value.length === 0;
+        renderLangGrid(langSearch.value);
+    });
+    langSearch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            const first = langGrid.querySelector(".lang-opt");
+            if (first) selectLanguage(pickerTarget, first.getAttribute("data-lang"));
+        } else if (e.key === "Escape") {
+            closeLangPicker();
+        }
+    });
+}
+if (langSearchClear) {
+    langSearchClear.addEventListener("click", () => {
+        langSearch.value = "";
+        langSearchClear.hidden = true;
+        renderLangGrid("");
+        langSearch.focus();
+    });
+}
+if (langGrid) {
+    langGrid.addEventListener("click", (e) => {
+        const opt = e.target.closest(".lang-opt");
+        if (!opt || !pickerTarget) return;
+        selectLanguage(pickerTarget, opt.getAttribute("data-lang"));
+    });
+}
+document.addEventListener("click", (e) => {
+    if (langPickerPanel && !langPickerPanel.hidden && !langPickerPanel.contains(e.target)) {
+        closeLangPicker();
+    }
+});
+
+if (swapBtn) swapBtn.addEventListener("click", () => setTimeout(renderLangBars, 0));
+document.addEventListener("click", (e) => {
+    if (e.target.closest(".float-phrase") || e.target.closest(".drawer-item")) {
+        setTimeout(renderLangBars, 0);
+    }
+});
+
+renderLangBars();
+
+const handwriteToggle = $("handwriteToggle");
+const handwriteWrap = $("handwriteWrap");
+const handwriteCanvas = $("handwriteCanvas");
+const handwriteCandidates = $("handwriteCandidates");
+const hwUndo = $("hwUndo");
+const hwEnter = $("hwEnter");
+const hwClear = $("hwClear");
+const hwClose = $("hwClose");
+
+let hwStrokes = [];
+let hwActiveStroke = null;
+let hwDrawing = false;
+let hwStartTime = 0;
+let hwTimer = null;
+
+function resizeHwCanvas() {
+    if (!handwriteCanvas || handwriteWrap.hidden) return;
+    const rect = handwriteCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    handwriteCanvas.width = Math.round(rect.width * dpr);
+    handwriteCanvas.height = Math.round(rect.height * dpr);
+    handwriteCanvas.dataset.sized = "1";
+    redrawHwStrokes();
+}
+
+function redrawHwStrokes() {
+    if (!handwriteCanvas) return;
+    const ctx = handwriteCanvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, handwriteCanvas.width, handwriteCanvas.height);
+
+    const isDark = document.documentElement.classList.contains("dark");
+    ctx.strokeStyle = isDark ? "#A1D2AC" : "#144226";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (const stroke of hwStrokes) {
+        const [xs, ys] = stroke;
+        if (!xs.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(xs[0], ys[0]);
+        for (let i = 1; i < xs.length; i++) {
+            ctx.lineTo(xs[i], ys[i]);
+        }
+        ctx.stroke();
+    }
+}
+
+function clearHandwriting() {
+    hwStrokes = [];
+    hwActiveStroke = null;
+    if (handwriteCandidates) {
+        handwriteCandidates.innerHTML = `<span class="font-mono text-mono-sm text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70">Draw letters or words above…</span>`;
+    }
+    redrawHwStrokes();
+}
+
+function getHwLangCode() {
+    const code = sourceSel.value === "auto" ? (detectedLangCode || "en") : sourceSel.value;
+    if (code === "zh-CN") return "zh-Hans";
+    if (code === "zh-TW") return "zh-Hant";
+    return code || "en";
+}
+
+async function recognizeHandwriting() {
+    if (!hwStrokes.length || !handwriteCanvas) return;
+    const rect = handwriteCanvas.getBoundingClientRect();
+    const lang = getHwLangCode();
+
+    const payload = {
+        options: "enable_pre_space",
+        requests: [
+            {
+                writing_guide: {
+                    writing_area_width: Math.round(rect.width || 300),
+                    writing_area_height: Math.round(rect.height || 128),
+                },
+                ink: hwStrokes,
+                language: lang,
+            },
+        ],
+    };
+
+    try {
+        const res = await fetch(`https://inputtools.google.com/request?itc=${encodeURIComponent(lang)}-t-i0-handwrit&app=translate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        const list = data && data[0] === "SUCCESS" && data[1] && data[1][0] && Array.isArray(data[1][0][1]) ? data[1][0][1] : [];
+        if (!handwriteCandidates) return;
+        handwriteCandidates.innerHTML = list
+            .slice(0, 4)
+            .map(
+                (word) =>
+                    `<button type="button" data-hw="${escapeHtml(word)}" class="hw-cand px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/80 dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary hover:text-light-primary dark:hover:text-dark-primary transition-colors">${escapeHtml(word)}</button>`
+            )
+            .join("");
+    } catch (_) {
+        if (handwriteCandidates) {
+            handwriteCandidates.innerHTML = `<span class="font-mono text-mono-sm text-light-on-surface-variant">Could not recognize handwriting.</span>`;
+        }
+    }
+}
+
+function toggleHandwriting(forceState) {
+    if (!handwriteWrap || !handwriteToggle) return;
+    const show = typeof forceState === "boolean" ? forceState : handwriteWrap.hidden;
+    handwriteWrap.hidden = !show;
+    handwriteToggle.setAttribute("aria-pressed", String(show));
+    handwriteToggle.classList.toggle("text-light-primary", show);
+    handwriteToggle.classList.toggle("dark:text-dark-primary", show);
+    handwriteToggle.classList.toggle("bg-light-surface-container-high", show);
+    handwriteToggle.classList.toggle("dark:bg-dark-surface-container-high", show);
+    if (show) {
+        requestAnimationFrame(resizeHwCanvas);
+    }
+}
+
+if (handwriteToggle) handwriteToggle.addEventListener("click", () => toggleHandwriting());
+if (hwClose) hwClose.addEventListener("click", () => toggleHandwriting(false));
+if (hwClear) hwClear.addEventListener("click", clearHandwriting);
+if (hwUndo) {
+    hwUndo.addEventListener("click", () => {
+        hwStrokes.pop();
+        redrawHwStrokes();
+        if (hwStrokes.length) {
+            clearTimeout(hwTimer);
+            hwTimer = setTimeout(recognizeHandwriting, 250);
+        } else if (handwriteCandidates) {
+            handwriteCandidates.innerHTML = "";
+        }
+    });
+}
+if (hwEnter) {
+    hwEnter.addEventListener("click", () => {
+        const firstCand = handwriteCandidates ? handwriteCandidates.querySelector(".hw-cand") : null;
+        if (firstCand) {
+            const word = firstCand.getAttribute("data-hw");
+            if (word) {
+                const needsSpace = input.value.length > 0 && !/\s$/.test(input.value);
+                input.value += (needsSpace ? " " : "") + word;
+                clearHandwriting();
+                updateInputMeta();
+                translate();
+                return;
+            }
+        }
+        input.value += "\n";
+        updateInputMeta();
+        translate();
+    });
+}
+
+if (handwriteCanvas) {
+    const getPos = (e) => {
+        const r = handwriteCanvas.getBoundingClientRect();
+        return [Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)];
+    };
+
+    handwriteCanvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (!handwriteCanvas.dataset.sized) resizeHwCanvas();
+        handwriteCanvas.setPointerCapture(e.pointerId);
+        hwDrawing = true;
+        if (!hwStrokes.length) hwStartTime = Date.now();
+        const [x, y] = getPos(e);
+        hwActiveStroke = [[x], [y], [Date.now() - hwStartTime]];
+        hwStrokes.push(hwActiveStroke);
+        redrawHwStrokes();
+        clearTimeout(hwTimer);
+    });
+
+    handwriteCanvas.addEventListener("pointermove", (e) => {
+        if (!hwDrawing || !hwActiveStroke) return;
+        const [x, y] = getPos(e);
+        hwActiveStroke[0].push(x);
+        hwActiveStroke[1].push(y);
+        hwActiveStroke[2].push(Date.now() - hwStartTime);
+        redrawHwStrokes();
+    });
+
+    const endStroke = () => {
+        if (!hwDrawing) return;
+        hwDrawing = false;
+        hwActiveStroke = null;
+        clearTimeout(hwTimer);
+        hwTimer = setTimeout(recognizeHandwriting, 350);
+    };
+
+    handwriteCanvas.addEventListener("pointerup", endStroke);
+    handwriteCanvas.addEventListener("pointercancel", endStroke);
+    window.addEventListener("resize", resizeHwCanvas);
+}
+
+if (handwriteCandidates) {
+    handwriteCandidates.addEventListener("click", (e) => {
+        const btn = e.target.closest(".hw-cand");
+        if (!btn) return;
+        const word = btn.getAttribute("data-hw");
+        if (!word) return;
+        const needsSpace = input.value.length > 0 && !/\s$/.test(input.value);
+        input.value += (needsSpace ? " " : "") + word;
+        clearHandwriting();
+        updateInputMeta();
+        translate();
+    });
+}
+
+document.addEventListener("keydown", (e) => {
+    if (!handwriteWrap || handwriteWrap.hidden) return;
+    const active = document.activeElement;
+    if (active === input || active === langSearch) return;
+
+    if (e.key === "Enter") {
+        e.preventDefault();
+        if (hwEnter) hwEnter.click();
+    } else if (e.key === "Backspace") {
+        e.preventDefault();
+        if (hwUndo) hwUndo.click();
+    } else if (e.key === "Delete") {
+        e.preventDefault();
+        if (hwClear) hwClear.click();
+    } else if (e.key === "Escape") {
+        e.preventDefault();
+        toggleHandwriting(false);
+    }
 });
