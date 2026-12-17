@@ -369,6 +369,9 @@
                 <button id="speakSrc" type="button" title="Read aloud" aria-label="Speak source text" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   <span class="material-symbols-outlined text-title-md">volume_up</span>
                 </button>
+                <button id="micBtn" type="button" title="Translate by voice" aria-label="Speak to type" aria-pressed="false" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span id="micIcon" class="material-symbols-outlined text-title-md">mic</span>
+                </button>
                 <button id="handwriteToggle" type="button" title="Handwriting input" aria-label="Toggle handwriting input" aria-pressed="false" class="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   <span class="material-symbols-outlined text-title-md">draw</span>
                 </button>
@@ -390,6 +393,11 @@
                 <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
                 <span class="loader-dot w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
               </div>
+            </div>
+
+            <div id="pronunciationWrap" hidden class="pt-gutter-xs pb-gutter-xs flex flex-col items-start gap-1">
+              <p id="pronunciation" class="font-mono text-mono-sm italic text-light-on-surface-variant/85 dark:text-dark-on-surface-variant/85 whitespace-pre-wrap"></p>
+              <button id="pronunToggle" type="button" hidden class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">See more</button>
             </div>
 
             <div class="flex items-center justify-between pt-gutter-sm md:pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant">
@@ -476,6 +484,6 @@
     </aside>
   </div>
 
-  <script src="script.js?v=22"></script>
+  <script src="script.js?v=27"></script>
 </body>
 </html>

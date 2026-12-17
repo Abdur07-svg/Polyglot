@@ -132,6 +132,9 @@ const speakSrc = $("speakSrc");
 const speakTgt = $("speakTgt");
 const didYouMeanWrap = $("didYouMeanWrap");
 const didYouMeanBtn = $("didYouMeanBtn");
+const pronunciationWrap = $("pronunciationWrap");
+const pronunciationEl = $("pronunciation");
+const pronunToggle = $("pronunToggle");
 
 function populate(sel, includeAuto) {
     sel.innerHTML = "";
@@ -216,8 +219,61 @@ function setSpellSuggestion(data, originalText) {
     return true;
 }
 
+let fullPronunciation = "";
+let pronunExpanded = false;
+const PRONUN_LIMIT = 100;
+
+function clearPronunciation() {
+    fullPronunciation = "";
+    pronunExpanded = false;
+    if (pronunciationWrap) pronunciationWrap.hidden = true;
+    if (pronunciationEl) pronunciationEl.textContent = "";
+    if (pronunToggle) pronunToggle.hidden = true;
+}
+
+function renderPronunciation() {
+    if (!pronunciationWrap || !pronunciationEl) return;
+    if (!fullPronunciation) {
+        clearPronunciation();
+        return;
+    }
+    const isLong = fullPronunciation.length > PRONUN_LIMIT;
+    pronunciationEl.textContent = isLong && !pronunExpanded
+        ? `${fullPronunciation.slice(0, PRONUN_LIMIT).trimEnd()}…`
+        : fullPronunciation;
+    if (pronunToggle) {
+        pronunToggle.hidden = !isLong;
+        pronunToggle.textContent = pronunExpanded ? "See less" : "See more";
+    }
+    pronunciationWrap.hidden = false;
+}
+
+function setPronunciation(data, srcText = input.value.trim(), tgtText = currentTranslation.trim()) {
+    const rows = data && Array.isArray(data[0]) ? data[0] : [];
+    const tgtRoman = rows
+        .map((r) => (r && !r[0] && typeof r[2] === "string" ? r[2] : ""))
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+
+    if (!tgtRoman || tgtRoman.toLowerCase() === tgtText.toLowerCase()) {
+        clearPronunciation();
+        return;
+    }
+    fullPronunciation = tgtRoman;
+    pronunExpanded = false;
+    renderPronunciation();
+}
+
+if (pronunToggle) {
+    pronunToggle.addEventListener("click", () => {
+        pronunExpanded = !pronunExpanded;
+        renderPronunciation();
+    });
+}
+
 async function queryGoogleSingle(sampleText, sl, tl, signal) {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=qca`;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=qca&dt=rm`;
     const res = await fetch(url, {
         method: "POST",
         headers: {
@@ -236,20 +292,23 @@ async function fetchAuxInfo(sampleText, src, tgt, signal) {
             setDetectedLanguage(data[2]);
         }
 
-        if (setSpellSuggestion(data, sampleText)) return;
+        if (setSpellSuggestion(data, sampleText)) return data;
 
         if (src === "auto") {
             const detected = data && typeof data[2] === "string" ? data[2] : "";
             if (detected && detected !== "auto") {
                 const retryData = await queryGoogleSingle(sampleText, detected, tgt, signal);
-                if (setSpellSuggestion(retryData, sampleText)) return;
+                if (setSpellSuggestion(retryData, sampleText)) return data;
             }
             if (/^[\x00-\x7F]+$/.test(sampleText) && detected !== "en") {
                 const enData = await queryGoogleSingle(sampleText, "en", tgt, signal);
                 setSpellSuggestion(enData, sampleText);
             }
         }
-    } catch (_) {}
+        return data;
+    } catch (_) {
+        return null;
+    }
 }
 
 function setOutput(text) {
@@ -258,6 +317,7 @@ function setOutput(text) {
         output.textContent = PLACEHOLDER_OUTPUT;
         output.classList.add("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
         output.classList.remove("text-light-on-surface", "dark:text-dark-on-surface");
+        clearPronunciation();
     } else {
         output.textContent = currentTranslation;
         output.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
@@ -290,6 +350,7 @@ async function translate() {
         loader.hidden = true;
         resetAutoOption();
         clearSpellSuggestion();
+        clearPronunciation();
         setOutput("");
         return;
     }
@@ -297,6 +358,7 @@ async function translate() {
     if (controller) controller.abort();
     controller = new AbortController();
     loader.hidden = false;
+    clearPronunciation();
 
     try {
         const src = sourceSel.value === "auto" ? "auto" : sourceSel.value;
@@ -307,25 +369,35 @@ async function translate() {
             .map((p) => p.replace(/\n/g, " "))
             .join("\n\n");
 
+        let translatedText = "";
+        let auxData = null;
+
         if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
             clearSpellSuggestion();
-            fetchAuxInfo(cleanedText, src, tgt, controller.signal);
-            const res = await fetch(APPS_SCRIPT_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded",
-                },
-                body: `q=${encodeURIComponent(cleanedText)}&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}`,
-                signal: controller.signal,
-            });
-
-            const translatedText = await res.text();
-            setOutput(translatedText);
-            if (translatedText) {
-                addToHistory(text, translatedText, detectedLangCode || src, tgt);
+            const auxPromise = fetchAuxInfo(cleanedText, src, tgt, controller.signal);
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: `q=${encodeURIComponent(cleanedText)}&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}`,
+                    signal: controller.signal,
+                });
+                if (res.ok) {
+                    const txt = await res.text();
+                    if (txt && !txt.trim().startsWith("<!DOCTYPE")) {
+                        translatedText = txt;
+                    }
+                }
+            } catch (err) {
+                if (err.name === "AbortError") throw err;
             }
-        } else {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t&dt=qca`;
+            auxData = await auxPromise;
+        }
+
+        if (!translatedText) {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t&dt=qca&dt=rm`;
 
             const res = await fetch(url, {
                 method: "POST",
@@ -335,24 +407,26 @@ async function translate() {
                 body: `q=${encodeURIComponent(cleanedText.slice(0, 5000))}`,
                 signal: controller.signal,
             });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             const data = await res.json();
+            auxData = data;
             if (src === "auto" && data && typeof data[2] === "string") {
                 setDetectedLanguage(data[2]);
             }
             setSpellSuggestion(data, cleanedText);
 
             if (data && data[0]) {
-                const translatedText = data[0]
+                translatedText = data[0]
                     .map((item) => (item && item[0] ? item[0] : ""))
                     .join("");
-                setOutput(translatedText);
-                if (translatedText) {
-                    addToHistory(text, translatedText, (data && data[2]) || src, tgt);
-                }
-            } else {
-                setOutput("");
             }
+        }
+
+        setOutput(translatedText);
+        if (auxData) setPronunciation(auxData, cleanedText, translatedText);
+        if (translatedText) {
+            addToHistory(text, translatedText, (auxData && auxData[2]) || detectedLangCode || src, tgt);
         }
     } catch (e) {
         if (e.name !== "AbortError") {
@@ -428,9 +502,30 @@ swapBtn.addEventListener("click", () => {
 
 let currentAudio = null;
 let ttsSessionId = 0;
+let activeSpeakBtn = null;
+
+function setSpeakBtnState(btn, active) {
+    if (!btn) return;
+    const icon = btn.querySelector(".material-symbols-outlined");
+    if (icon) icon.textContent = active ? "stop_circle" : "volume_up";
+    btn.setAttribute("aria-pressed", String(active));
+    btn.title = active ? "Stop speaking" : "Read aloud";
+    btn.classList.toggle("bg-light-primary/15", active);
+    btn.classList.toggle("dark:bg-dark-primary/20", active);
+    btn.classList.toggle("text-light-primary", active);
+    btn.classList.toggle("dark:text-dark-primary", active);
+    btn.classList.toggle("ring-2", active);
+    btn.classList.toggle("ring-light-primary/40", active);
+    btn.classList.toggle("dark:ring-dark-primary/40", active);
+    btn.classList.toggle("animate-pulse", active);
+}
 
 function stopSpeech() {
     ttsSessionId++;
+    if (activeSpeakBtn) {
+        setSpeakBtnState(activeSpeakBtn, false);
+        activeSpeakBtn = null;
+    }
     if (currentAudio) {
         currentAudio.pause();
         currentAudio.src = "";
@@ -465,19 +560,31 @@ function splitTtsChunks(text, maxLen = 180) {
     return chunks;
 }
 
-function speakFallback(text, lang) {
-    if (!window.speechSynthesis) return;
+function speakFallback(text, lang, sessionId) {
+    if (!window.speechSynthesis) {
+        if (sessionId === ttsSessionId) stopSpeech();
+        return;
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
+    utterance.onend = () => { if (sessionId === ttsSessionId) stopSpeech(); };
+    utterance.onerror = () => { if (sessionId === ttsSessionId) stopSpeech(); };
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
 }
 
-async function speak(text, lang) {
+async function speak(text, lang, btn) {
     const clean = (text || "").trim();
     if (!clean) return;
 
+    if (activeSpeakBtn && activeSpeakBtn === btn) {
+        stopSpeech();
+        return;
+    }
+
     stopSpeech();
+    activeSpeakBtn = btn || null;
+    setSpeakBtnState(activeSpeakBtn, true);
     const mySession = ttsSessionId;
     const ttsLang = !lang || lang === "auto" ? "en" : lang;
     const chunks = splitTtsChunks(clean);
@@ -495,15 +602,16 @@ async function speak(text, lang) {
             });
         } catch (_) {
             if (mySession === ttsSessionId) {
-                speakFallback(clean, ttsLang);
+                speakFallback(clean, ttsLang, mySession);
             }
             return;
         }
     }
+    if (mySession === ttsSessionId) stopSpeech();
 }
 
-speakSrc.addEventListener("click", () => speak(input.value, sourceSel.value === "auto" ? (detectedLangCode || "en") : sourceSel.value));
-speakTgt.addEventListener("click", () => speak(currentTranslation, targetSel.value));
+speakSrc.addEventListener("click", () => speak(input.value, sourceSel.value === "auto" ? (detectedLangCode || "en") : sourceSel.value, speakSrc));
+speakTgt.addEventListener("click", () => speak(currentTranslation, targetSel.value, speakTgt));
 
 async function copyToClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -1278,3 +1386,77 @@ document.addEventListener("pointerdown", (e) => {
     if (handwriteToggle && handwriteToggle.contains(e.target)) return;
     toggleHandwriting(false);
 });
+
+const micBtn = $("micBtn");
+const micIcon = $("micIcon");
+let recognition = null;
+let isListening = false;
+
+function setMicState(active) {
+    isListening = active;
+    if (!micBtn || !micIcon) return;
+    micBtn.setAttribute("aria-pressed", String(active));
+    micIcon.textContent = active ? "graphic_eq" : "mic";
+    micBtn.title = active ? "Listening… Click to stop" : "Translate by voice";
+    micBtn.classList.toggle("animate-pulse", active);
+    micBtn.classList.toggle("bg-terracotta-clay", active);
+    micBtn.classList.toggle("text-white", active);
+    micBtn.classList.toggle("dark:bg-dark-secondary", active);
+    micBtn.classList.toggle("dark:text-dark-on-secondary", active);
+    micBtn.classList.toggle("ring-4", active);
+    micBtn.classList.toggle("ring-terracotta-clay/25", active);
+}
+
+if (micBtn) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    micBtn.addEventListener("click", () => {
+        if (!SpeechRec) {
+            errEl.textContent = "Voice input is not supported in this browser.";
+            setTimeout(() => { errEl.textContent = ""; }, 2500);
+            return;
+        }
+        if (isListening && recognition) {
+            recognition.stop();
+            return;
+        }
+
+        recognition = new SpeechRec();
+        const srcCode = sourceSel.value === "auto" ? (detectedLangCode || navigator.language || "en-US") : sourceSel.value;
+        recognition.lang = srcCode;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        const baseText = input.value ? input.value.trimEnd() + " " : "";
+
+        recognition.onstart = () => {
+            errEl.textContent = "";
+            setMicState(true);
+        };
+        recognition.onresult = (event) => {
+            let transcript = "";
+            for (let i = 0; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            input.value = (baseText + transcript).slice(0, 5000);
+            updateInputMeta();
+            if (event.results[event.results.length - 1].isFinal) {
+                translate();
+            }
+        };
+        recognition.onerror = (event) => {
+            if (event.error !== "aborted" && event.error !== "no-speech") {
+                errEl.textContent = "Microphone error. Please check permissions.";
+                setTimeout(() => { errEl.textContent = ""; }, 2500);
+            }
+        };
+        recognition.onend = () => {
+            setMicState(false);
+        };
+
+        try {
+            recognition.start();
+        } catch (_) {
+            setMicState(false);
+        }
+    });
+}
