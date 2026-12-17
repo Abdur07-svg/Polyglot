@@ -323,12 +323,17 @@ function setOutput(text) {
         output.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
         output.classList.add("text-light-on-surface", "dark:text-dark-on-surface");
     }
+    const hasOutput = Boolean(currentTranslation.trim());
+    if (speakTgt) speakTgt.hidden = !hasOutput;
+    if (copyBtn) copyBtn.hidden = !hasOutput;
+    if (saveBtn) saveBtn.hidden = !hasOutput;
     if (typeof syncSaveButton === "function") syncSaveButton();
 }
 
 function updateInputMeta() {
     counter.textContent = `${input.value.length} / 5000`;
     clearSource.hidden = input.value.length === 0;
+    if (speakSrc) speakSrc.hidden = input.value.trim().length === 0;
 }
 
 function updateStatus() {
