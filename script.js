@@ -1097,10 +1097,10 @@ function clearHandwriting() {
 }
 
 function getHwLangCode() {
-    const code = sourceSel.value === "auto" ? (detectedLangCode || "en") : sourceSel.value;
+    const code = sourceSel.value === "auto" ? "mul" : sourceSel.value;
     if (code === "zh-CN") return "zh-Hans";
     if (code === "zh-TW") return "zh-Hant";
-    return code || "en";
+    return code || "mul";
 }
 
 async function recognizeHandwriting() {
@@ -1156,6 +1156,9 @@ function toggleHandwriting(forceState) {
     handwriteToggle.classList.toggle("dark:bg-dark-surface-container-high", show);
     if (show) {
         requestAnimationFrame(resizeHwCanvas);
+    } else {
+        clearTimeout(hwTimer);
+        clearHandwriting();
     }
 }
 
@@ -1267,4 +1270,11 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         toggleHandwriting(false);
     }
+});
+
+document.addEventListener("pointerdown", (e) => {
+    if (!handwriteWrap || handwriteWrap.hidden) return;
+    if (handwriteWrap.contains(e.target)) return;
+    if (handwriteToggle && handwriteToggle.contains(e.target)) return;
+    toggleHandwriting(false);
 });
